@@ -90,4 +90,8 @@
 .labs .fixes details p{margin-bottom:0}
 @media(max-width:900px){.labs .doctor{grid-template-columns:minmax(0,1fr)}
 }@media(min-width:861px){.labs .tabl td code{overflow-wrap:normal}
-}
+}.labs .moving{padding-top:28px}.labs .moving canvas{display:block;width:100%;height:clamp(320px,44vh,440px)}
+.labs .say-now{min-height:3em;font-size:clamp(17px,1.7vw,21px);line-height:1.4;font-weight:600;max-width:62ch;padding-block:14px}
+.labs .vbar.still{grid-template-columns:minmax(0,1fr) auto}
+@media(min-width:761px){.labs .player .chap{grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}}
+@media(max-width:600px){.labs .moving canvas{height:430px}.labs .say-now{min-height:4.4em}}

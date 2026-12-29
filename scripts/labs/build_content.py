@@ -265,6 +265,38 @@ def opening(crumb, title, lead):
     return f'<div class="wrap open"><p class="crumb muted">{crumb}</p><h1>{title}</h1><div class="lead muted">{lead}</div>'
 
 
+# ---- Moving figures ----------------------------------------------------------------------------
+
+def figure(name):
+    """A moving figure from the checkout's site/js/figures.js, with Play, a time bar and chapters."""
+    if f"\n'{name}':[" not in read("site/js/figures.js"):
+        return ""
+    return (f'<section class="player moving" data-figure="{name}" aria-label="Moving figure"><div class="wrap"><canvas></canvas><p class="say-now"></p>'
+            '<div class="vbar"><button class="btn go" type="button">Play</button><input type="range" min="0" step="0.05" value="0" aria-label="Time in the figure"><span class="clock"></span></div>'
+            '<div class="chap" role="group" aria-label="Chapters"></div></div></section>')
+
+
+def figures_module():
+    """site/js/figures.js as a module: player(element) starts one figure and returns a function that stops it."""
+    js = read("site/js/figures.js")
+
+    def change(old, new):
+        nonlocal js
+        if js.count(old) != 1:
+            sys.exit(f"site/js/figures.js has changed: expected one {old!r}")
+        js = js.replace(old, new)
+
+    change("function player(root){", "export function player(root){")
+    change("new IntersectionObserver(", "s.watch(")
+    change(",{threshold:.45}).observe(cv)", ",{threshold:.45})")
+    change("root.seek=v=>{on=false;at=v;sync();s.paint()}}", "return()=>{s.stop();buttons.forEach(b=>b.remove())}}")
+    change("\n$$('[data-figure]').forEach(player);", "")
+    head = ("/* Made by scripts/labs/build_content.py from site/js/figures.js in is459_labs. Do not edit. */\n"
+            "import { box, text } from '../../shared/canvas.js'\n"
+            "import { stage, still, clamp, ease } from './stage.js'\n\n")
+    (OUT.parent / "figures.gen.js").write_text(head + js, encoding="utf-8")
+
+
 # ---- Lab pages ---------------------------------------------------------------------------------
 
 def weeks():
@@ -385,6 +417,7 @@ def lab_page(w, everyone):
             f'<div><b>No cloud account</b>Docker on your laptop</div><div><b>{same[0]}</b>{same[1]}</div></div></div>',
             f'<div class="tint"><div class="wrap bar">{SWITCH}<div class="prog" data-prog="{n}" data-all="{json.dumps(w["need"])}" role="status"></div></div></div>']
 
+    body.append(figure(f"week-{n}"))
     rows = re.findall(r"^\| \*\*(.+?)\*\* \| (.+?) \|$", secs.get("How this week connects", ""), re.M)
     links = "".join(f"<div><dt>{k}</dt><dd>" + "".join(f"<p>{inline(x, src)}</p>" for x in v.split("<br>")) + "</dd></div>" for k, v in rows)
     start = "./lab.sh start 3" if n == 3 else "./lab.sh start"
@@ -534,6 +567,7 @@ def main():
           f'<section class="wrap band-s"><div class="log"><div class="lane"><h3>{icon("lab")}Labs</h3><div class="cells">{cells}</div><div class="reader" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M10 0 20 16H0z"/></svg></div></div></div></section>',
           about="Weekly hands-on labs, setup and fixes.")
     check()
+    figures_module()
     OUT.mkdir(exist_ok=True)
     for name, page in DONE:
         (OUT / f"{name}.json").write_text(json.dumps(page, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

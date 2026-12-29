@@ -4,6 +4,7 @@ import PageOpening from '../../shared/PageOpening.jsx'
 import { useOS } from '../../shared/os.jsx'
 import { useSteps, useStored } from '../../shared/store.js'
 import { drawProgress, enhance } from './enhance.js'
+import { player } from './figures.gen.js'
 import './labs.css'
 
 // Page text is made by scripts/labs/build_content.py from the labs repository, so it is our own HTML.
@@ -24,6 +25,10 @@ function Doc({ page }) {
 
   useEffect(() => { document.title = page.title }, [page])
   useEffect(() => enhance(ref.current, live), [page])
+  useEffect(() => {
+    const stops = [...ref.current.querySelectorAll('[data-figure]')].map(player)
+    return () => stops.forEach(stop => stop())
+  }, [page])
   useEffect(() => { drawProgress(ref.current, isDone) })
   useEffect(() => {
     ref.current.querySelectorAll('[data-set-os]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setOs === os))
