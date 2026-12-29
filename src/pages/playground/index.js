@@ -1,11 +1,9 @@
 import { lazy } from 'react'
 
-const Playground = lazy(() => import('./Playground.jsx'))
-
 export const routes = [
-  { path: '/exercises', component: Playground },
-  { path: '/exercises/hdfs', component: Playground },
-  { path: '/exercises/kafka', component: Playground },
-  { path: '/exercises/mapreduce', component: Playground },
-  { path: '/exercises/spark', component: Playground },
+  { path: '/exercises', component: lazy(() => import('./Home.jsx')) },
+  { path: '/exercises/hdfs', component: lazy(() => import('./Hdfs.jsx')) },
+  { path: '/exercises/kafka', component: lazy(() => import('./Kafka.jsx')) },
+  { path: '/exercises/mapreduce', component: lazy(() => import('./MapReduce.jsx')) },
+  { path: '/exercises/spark', component: lazy(() => import('./Spark.jsx')) },
 ]
