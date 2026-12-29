@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageOpening from '../../shared/PageOpening.jsx'
+import { NextStep } from '../../shared/cards.jsx'
+import { Tabs } from './nav.jsx'
 import { useStage, box } from '../../shared/canvas.js'
 
 /* The curve in the week 1 generator: exponential with a 900 s scale over one hour, a million events. */
@@ -33,8 +35,9 @@ export default function FlashSale() {
   const move = v => { setM(v); requestAnimationFrame(paint) }
   return (
     <>
-      <PageOpening crumb={<><Link to="/architectures">Architectures</Link>, a fictional shop</>} title="One hour to restock a flash sale"
-        lead="ShopLah expects a million events in the first hour of 12.12. At 00:15 the operations lead asks which products to restock. Move the clock and see who can answer." />
+      <PageOpening small crumb={<Link to="/architectures">Architectures</Link>} title="One hour to restock a flash sale"
+        lead="A made-up shop, ShopLah. Move the clock: who can answer at 00:15?" />
+      <Tabs />
       <section className="field clock">
         <div className="wrap">
           <div className="now"><b>{time}</b><p><strong>{m >= 60 ? '1 million' : m ? `${nf(upto(m) / 1000)} thousand` : '0'}</strong> events so far<br /><strong>{nf(rate(m))}</strong> arriving each second</p></div>
@@ -58,9 +61,10 @@ export default function FlashSale() {
       <section className="tint band">
         <div className="wrap two">
           <div><h2 className="h-small">What the choice costs</h2><p>Streaming answers soonest and needs something running all night. Five-minute batches are a little behind and much simpler to rerun. If the restock truck leaves at 00:30, both are in time and the nightly job is not.</p></div>
-          <div><h2 className="h-small">What to take away</h2><p>Start from the time of the decision, then pick the slowest design that still makes it. <Link to="/labs">Try it in a lab</Link>.</p></div>
+          <div><h2 className="h-small">What to take away</h2><p>Start from the time of the decision, then pick the slowest design that still makes it.</p></div>
         </div>
       </section>
+      <NextStep to="/labs" title="Run it in a lab" also={['/architectures', 'Processing patterns']} />
     </>
   )
 }
