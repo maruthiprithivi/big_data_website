@@ -6,6 +6,8 @@ import Commits from '../motion/Commits.jsx'
 export const CONCEPTS = [
   {
     slug: 'partitions-and-keys',
+    icon: 'partition',
+    points: [['key', 'The key picks the partition'], ['log', 'Order holds inside one partition'], ['warning', 'A busy key fills one partition']],
     title: 'Partitions and keys',
     lead: 'A topic is split into partitions. The key of an event decides which one it goes to.',
     Figure: Partitions,
@@ -29,6 +31,8 @@ export const CONCEPTS = [
   },
   {
     slug: 'copies-and-failures',
+    icon: 'replica',
+    points: [['block', 'Files are cut into blocks'], ['replica', 'Three copies by default'], ['retry', 'Lost copies are made again']],
     title: 'Copies and failures',
     lead: 'Machines stop. Keeping each block on several of them means the data is still there.',
     Figure: Replicas,
@@ -51,6 +55,8 @@ export const CONCEPTS = [
   },
   {
     slug: 'offsets-and-commits',
+    icon: 'offset',
+    points: [['offset', 'Every event has a number'], ['check', 'A commit saves your place'], ['retry', 'A crash can repeat events']],
     title: 'Offsets and commits',
     lead: 'Each reader keeps its own place in the log, and saves it by committing.',
     Figure: Commits,

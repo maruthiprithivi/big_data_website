@@ -1,31 +1,35 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import PageOpening from '../../shared/PageOpening.jsx'
 import { labPath, WEEKS } from '../../shared/course.js'
+import { NextStep } from '../../shared/cards.jsx'
 import { CONCEPTS } from './concepts.jsx'
+import { Opening, Points } from './parts.jsx'
 import Missing from './Missing.jsx'
 
 export default function Concept() {
   const { slug } = useParams()
-  const concept = CONCEPTS.find((c) => c.slug === slug)
-  if (!concept) return <Missing />
+  const at = CONCEPTS.findIndex((c) => c.slug === slug)
+  if (at < 0) return <Missing />
+  const concept = CONCEPTS[at]
   const { Figure } = concept
   const week = WEEKS.find((w) => w.n === concept.week)
+  const next = CONCEPTS[at + 1]
 
   return (
     <>
-      <PageOpening crumb={<><Link to="/learn">Learn</Link> / Concepts</>} title={concept.title} lead={concept.lead} />
+      <Opening title={concept.title} line={concept.lead} />
       <div className="wrap learn-body">
-        <div className="learn-fig"><Figure key={slug} /></div>
-        <div className="learn-prose">
+        <Figure key={slug} />
+        <Points items={concept.points} />
+        <Check key={`check-${slug}`} {...concept.check} />
+        <details className="learn-more" key={`more-${slug}`}>
+          <summary>Read more</summary>
           {concept.sections.map(([h, p]) => <section key={h}><h2>{h}</h2><p>{p}</p></section>)}
-          <Check key={slug} {...concept.check} />
-          <h2>Try it on your laptop</h2>
-          <p><Link to={labPath(week.n)}>Week {week.n}: {week.title}</Link></p>
-          <h2>Sources</h2>
-          <ul className="refs">{concept.sources.map(([t, url]) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{t}</a></li>)}</ul>
-        </div>
+          <ul>{concept.sources.map(([t, url]) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{t}</a></li>)}</ul>
+        </details>
+        <p className="learn-finish"><Link to={labPath(week.n)}>Practise in the week {week.n} lab</Link></p>
       </div>
+      <NextStep to={next ? `/learn/concepts/${next.slug}` : '/learn'} title={next ? `Next: ${next.title}` : 'Back to topics'} also={['/learn/concepts', 'All concepts']} />
     </>
   )
 }

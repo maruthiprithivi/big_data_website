@@ -7,8 +7,9 @@ const mmss = (t) => `0:${String(Math.floor(t)).padStart(2, '0')}`
 
 /* <Figure name="week-7" />: a moving figure with Play, a time bar and chapters.
    Plays once when it first comes on screen. With reduced motion it shows the finished state,
-   and the chapters and time bar still work. */
-export default function Figure({ name }) {
+   and the chapters and time bar still work.
+   With `steps`, the controls are only numbered steps and Play: simpler, for topic pages. */
+export default function Figure({ name, steps }) {
   const [alt, chapters] = FIGURES[name]
   const { starts, len } = useMemo(() => {
     let total = 0
@@ -76,6 +77,18 @@ export default function Figure({ name }) {
   return (
     <div className="fx" ref={root}>
       <canvas className="fx-canvas" ref={ref} role="img" aria-label={alt} />
+      {steps ? (
+        <>
+          <div className="fx-ctl fx-steps" role="group" aria-label="Steps">
+            {chapters.map((ch, i) => (
+              <button type="button" className="fx-btn" key={ch[0]} aria-pressed={i === index} onClick={() => go(i)}>{i + 1}. {ch[0]}</button>
+            ))}
+            {!still && <button type="button" className="fx-btn fx-go" onClick={play}>{playing ? 'Pause' : at >= len ? 'Play again' : 'Play'}</button>}
+          </div>
+          <p className="fx-line" aria-live={playing ? 'off' : 'polite'}>{chapters[index][1]}</p>
+        </>
+      ) : (
+        <>
       <p className="fx-cap" aria-live={playing ? 'off' : 'polite'}><b>{chapters[index][0]}</b><span>{chapters[index][1]}</span></p>
       <div className="fx-ctl">
         {!still && <button type="button" className="fx-btn fx-go" onClick={play}>{playing ? 'Pause' : at >= len ? 'Play again' : 'Play'}</button>}
@@ -91,6 +104,8 @@ export default function Figure({ name }) {
           </button>
         ))}
       </div>
+        </>
+      )}
     </div>
   )
 }
