@@ -1,16 +1,14 @@
 // The cluster drawn from Python's snapshot. `before` is the previous snapshot, so new squares can append.
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
+const EMPTY_CLUSTER = {
+  kafka: { brokers: [1, 2, 3].map(id => ({ id, up: true })), topics: [], groups: [] },
+  hdfs: { nodes: [1, 2, 3, 4].map(n => ({ name: 'dn' + n, up: true, mb: 0, blocks: [] })), files: [], status: 'HEALTHY' },
+};
+
 export default function Picture({ kind, cluster, before }) {
   const name = kind === 'kafka' ? 'Kafka' : 'HDFS';
-  if (!cluster) {
-    return (
-      <section className="playground-pic field" aria-label="Picture of the cluster">
-        <h3>Your {name} cluster</h3>
-        <p className="small">The picture appears when Python is ready.</p>
-      </section>
-    );
-  }
+  if (!cluster) cluster = EMPTY_CLUSTER[kind]; // drawn at once, while Python loads
   const broken = kind === 'kafka'
     ? cluster.topics.some(t => t.partitions.some(p => p.leader === null))
     : cluster.status !== 'HEALTHY';
@@ -57,16 +55,16 @@ function Kafka({ c, before }) {
     );
   });
   const key = [
-    c.topics.some(t => t.partitions.some(p => p.count)) && 'Each square is one event, with its order number.',
-    follow && 'White squares are order 02.',
-    place && 'A white line marks the last committed event.',
+    c.topics.some(t => t.partitions.some(p => p.count)) && 'Square = event, number = order.',
+    follow && 'White = order 02.',
+    place && 'White line = committed.',
   ].filter(Boolean);
   return (
     <>
       <ul className="playground-machines">
         {c.brokers.map(b => <li key={b.id} className={b.up ? '' : 'off'}>Broker {b.id}<small>{b.up ? 'Running' : 'Stopped'}</small></li>)}
       </ul>
-      {c.topics.length === 0 && <p className="small">No topics yet. They appear here after a run.</p>}
+      {c.topics.length === 0 && <p className="small">No topics yet. Press Run.</p>}
       {topics}
       {key.length > 0 && <p className="small">{key.join(' ')}</p>}
     </>
@@ -94,8 +92,7 @@ function Hdfs({ c, before }) {
     <>
       <ul className="playground-nodes">{nodes}</ul>
       <p className="small">
-        {f ? `${f.path}: ${f.mb} MB in ${plural(f.blocks, 'block')}, ${plural(f.replication, 'copy', 'copies')} of each. The number on a square is its block.${added ? ' White squares were added by your last run.' : ''}`
-          : 'No files yet. Blocks appear here after a run.'}
+        {f ? `${f.mb} MB in ${plural(f.blocks, 'block')}, ${plural(f.replication, 'copy', 'copies')} of each.${added ? ' White = new.' : ''}` : 'No file yet. Press Run.'}
       </p>
       {f && <p className="small"><b>fsck says </b>{c.status}</p>}
     </>

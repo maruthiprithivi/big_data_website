@@ -2,9 +2,11 @@
   "id": "hdfs",
   "title": "Keep the click log safe",
   "week": 6,
-  "intro": "ShopLah wants to keep its click log for years, on machines that will fail. You run a small HDFS cluster with 4 DataNodes. Store the file, then keep it alive.",
+  "intro": "Store a file, lose a machine, keep the file.",
   "size": "Small numbers here: a 5.4 MB file and 1 MB blocks. The Week 6 lab runs the same cluster model with a bigger click log, and real HDFS uses 128 MB blocks.",
-  "files": ["labs/lesson06/minihdfs.py"],
+  "files": [
+    "labs/lesson06/minihdfs.py"
+  ],
   "steps": [
     {
       "id": "put",
@@ -13,7 +15,10 @@
         "Copy `clicks.csv` from your computer into HDFS at `/logs/clicks.csv`.",
         "Run the code first and read the error. Then add the missing line."
       ],
-      "given": ["`fs`, the cluster", "`clicks.csv`, a 5.4 MB file"],
+      "given": [
+        "`fs`, the cluster",
+        "`clicks.csv`, a 5.4 MB file"
+      ],
       "starter": [
         "fs.put(\"clicks.csv\", \"/logs/clicks.csv\")",
         "",
@@ -29,8 +34,12 @@
         "    print(kind, path, size, \"bytes,\", copies, \"copies\")"
       ],
       "errors": [
-        {"match": "No such directory", "say": "HDFS does not make folders for you. Make the folder before you put the file in it."}
-      ]
+        {
+          "match": "No such directory",
+          "say": "HDFS does not make folders for you. Make the folder before you put the file in it."
+        }
+      ],
+      "goal": "Put `clicks.csv` into HDFS at `/logs/clicks.csv`. Run it first."
     },
     {
       "id": "blocks",
@@ -49,7 +58,8 @@
         "blocks = 6                # five full blocks and one with the last 0.4 MB",
         "stored_mb = 5.4 * 3       # blocks are not padded"
       ],
-      "errors": []
+      "errors": [],
+      "goal": "Guess the blocks and MB for a 5.4 MB file: 1 MB blocks, 3 copies."
     },
     {
       "id": "repair",
@@ -58,7 +68,10 @@
         "dn3 dies and is not coming back. Some blocks now have 2 copies when they should have 3.",
         "Get `fsck` back to `HEALTHY` using the DataNodes you have left."
       ],
-      "given": ["`fs`, with `/logs/clicks.csv` stored 3 times", "`fs.kill(node)`, `fs.revive(node)`, `fs.rereplicate()` and `fs.fsck()`"],
+      "given": [
+        "`fs`, with `/logs/clicks.csv` stored 3 times",
+        "`fs.kill(node)`, `fs.revive(node)`, `fs.rereplicate()` and `fs.fsck()`"
+      ],
       "starter": [
         "fs.kill(\"dn3\")",
         "",
@@ -73,7 +86,8 @@
         "print(\"new copies made:\", fs.rereplicate())",
         "print(fs.fsck())"
       ],
-      "errors": []
+      "errors": [],
+      "goal": "dn3 is gone for good. Get `fsck` back to `HEALTHY`."
     },
     {
       "id": "survive",
@@ -82,7 +96,9 @@
         "Two DataNodes could fail at the same moment, before any repair. The file must survive whichever two they are.",
         "Set `replication` as low as you can while still meeting that rule. The check tries every pair."
       ],
-      "given": ["`fs`, with an empty `/logs` folder"],
+      "given": [
+        "`fs`, with an empty `/logs` folder"
+      ],
       "starter": [
         "fs.put(\"clicks.csv\", \"/logs/clicks.csv\", replication=1)",
         "",
@@ -97,8 +113,12 @@
         "    print(node, round(size / 1024 / 1024, 1), \"MB\")"
       ],
       "errors": [
-        {"match": "live DataNodes", "say": "Each copy needs its own DataNode, and there are only 4."}
-      ]
+        {
+          "match": "live DataNodes",
+          "say": "Each copy needs its own DataNode, and there are only 4."
+        }
+      ],
+      "goal": "Survive any two dead DataNodes, with as few copies as you can."
     }
   ]
 }

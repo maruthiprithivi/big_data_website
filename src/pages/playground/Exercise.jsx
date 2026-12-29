@@ -1,9 +1,10 @@
 // One guided exercise: steps, a code editor, feedback and the picture of the cluster.
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Icon from '../../shared/Icon.jsx';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Note from '../../shared/Note.jsx';
 import PageOpening from '../../shared/PageOpening.jsx';
+import { NextStep, SectionNav } from '../../shared/cards.jsx';
+import { TABS } from './tabs.js';
 import { useStored } from '../../shared/store.js';
 import Picture from './Picture.jsx';
 import { labPath } from '../../shared/course.js';
@@ -74,7 +75,6 @@ export default function Exercise({ exercise }) {
 
   const pass = result?.status === 'pass';
   const next = steps.find(s => !saved.done.includes(s.id));
-  const finished = steps.every(s => saved.done.includes(s.id));
   const status = running ? 'Running'
     : python.phase === 'ready' ? 'Ready. Ctrl+Enter also runs the code.'
     : python.phase === 'failed' ? 'Python did not load.'
@@ -82,38 +82,23 @@ export default function Exercise({ exercise }) {
 
   return (
     <div>
-      <PageOpening title={exercise.title} lead={exercise.intro}
-        crumb={<><Link to="/exercises">Exercises</Link>, Week {exercise.week}</>}>
-        <div className="facts">
-          <span><b>{steps.length} short steps</b>Fix one thing in each</span>
-          <span><b>Nothing to install</b>Python runs in this tab</span>
-          <span><b>Saved here</b>Progress stays in this browser</span>
-        </div>
-      </PageOpening>
-      <div className="playground-bar">
-        <nav className="wrap" aria-label="Steps">
-          <div className="playground-steps">
+      <PageOpening small title={exercise.title} lead={exercise.intro} crumb={`Week ${exercise.week}`} />
+      <SectionNav label="Exercises" items={TABS} />
+      <div className="wrap playground-work">
+        <Picture kind={exercise.id} cluster={view.cluster} before={view.before} />
+        <section className="playground-task" aria-labelledby="step-title">
+          <nav className="playground-steps" aria-label="Steps">
             {steps.map((s, i) => {
               const done = saved.done.includes(s.id);
               return (
-                <button type="button" key={s.id} className={done ? 'done' : ''} aria-current={i === at ? 'step' : undefined} onClick={() => go(s.id)}>
-                  {done && <Icon name="check" size={18} color="currentColor" />}{s.title}{done && <span className="playground-sr">, finished</span>}
+                <button type="button" key={s.id} title={s.title} className={done ? 'done' : ''} aria-current={i === at ? 'step' : undefined} onClick={() => go(s.id)}>
+                  {i + 1}<span className="playground-sr">. {s.title}{done && ', finished'}</span>
                 </button>
               );
             })}
-          </div>
-        </nav>
-      </div>
-      <div className="wrap playground-work">
-        <section className="playground-task" aria-labelledby="step-title">
+          </nav>
           <h2 id="step-title" tabIndex={-1} ref={title}>{step.title}</h2>
-          {step.text.map(t => <p key={t}>{rich(t)}</p>)}
-          {step.given.length > 0 && (
-            <div className="playground-given">
-              <b>Already set up for you</b>
-              <ul>{step.given.map(g => <li key={g}>{rich(g)}</li>)}</ul>
-            </div>
-          )}
+          <p>{rich(step.goal)}</p>
           <div className="term-box playground-code">
             <div className="cmd">
               <label htmlFor="code">Your code</label>
@@ -157,17 +142,15 @@ export default function Exercise({ exercise }) {
               <pre tabIndex={0} aria-label="Output of your code">{result.output}</pre>
             </div>
           )}
+          <details className="playground-more">
+            <summary>More about this step</summary>
+            {step.text.map(t => <p key={t}>{rich(t)}</p>)}
+            {step.given.length > 0 && <ul>{step.given.map(g => <li key={g}>{rich(g)}</li>)}</ul>}
+            <p>{exercise.size}</p>
+          </details>
         </section>
-        <Picture kind={exercise.id} cluster={view.cluster} before={view.before} />
       </div>
-      {finished && (
-        <div className="wrap playground-end">
-          <h2>All steps finished</h2>
-          <p>Next, run the full lab on your laptop. It uses the same cluster model with more data, and its questions are the ones discussed in class.</p>
-          <Link className="btn" to={labPath(exercise.week)}>Open the Week {exercise.week} lab</Link>
-        </div>
-      )}
-      <div className="wrap playground-size"><p className="small muted">{exercise.size}</p></div>
+      <NextStep to={labPath(exercise.week)} title={`Run the Week ${exercise.week} lab`} also={['/exercises', 'All exercises']} />
     </div>
   );
 }
