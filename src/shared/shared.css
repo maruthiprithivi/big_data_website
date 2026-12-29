@@ -1,0 +1,13 @@
+/* Additions to the design system that every area may use. src/design/ is copied from the design system: don't edit it. */
+[hidden]{display:none!important}
+main:focus{outline:none}
+.icon{flex:none}
+.theme{border:0;background:none;color:inherit;cursor:pointer;border-radius:var(--node);min-width:44px;min-height:44px;display:grid;place-items:center}
+.theme:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+.foot-name{font-size:22px;letter-spacing:-.02em;display:block;margin-bottom:8px}
+.h-small{font-size:31px;margin-bottom:20px}
+.band-s{padding-block:clamp(36px,5vw,64px)}
+.cmd code{overflow-x:auto;white-space:pre;overflow-wrap:normal;padding-block:6px}
+.cmd .btn{flex:none}
+.cmd:last-child{border-bottom:0}
+@media(max-width:760px){.theme{position:absolute;top:8px;inset-inline-end:var(--gut)}.top .wrap{position:relative}}
