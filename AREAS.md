@@ -28,6 +28,7 @@ Use the classes in `src/design/is459.css` first (`wrap`, `band`, `field`, `btn`,
 | Import | For |
 | --- | --- |
 | `PageOpening` | Top of a page: crumb, h1, lead, tab title |
+| `cards.jsx`: `PictureCards`, `PictureCard`, `Squares`, `NextStep` | Choosing where to go, and what to do next |
 | `os.jsx`: `OsSwitch`, `useOS`, `Os` | macOS or Windows, remembered site-wide |
 | `code.jsx`: `Command`, `Code`, `Blank`, `CopyButton` | Commands, output with blanked values |
 | `Note`, `Icon` | Notes and the icons |
@@ -37,6 +38,10 @@ Use the classes in `src/design/is459.css` first (`wrap`, `band`, `field`, `btn`,
 | `../design/yt-film.js` | Video player element |
 
 Link between pages with `Link` from `react-router-dom`.
+
+## Keep it visual
+
+A student should know where to go without reading. An index page is picture cards, not tables or paragraphs. A lead is one sentence. A card has a name and at most one short line. A topic page opens with a diagram or a figure the student can press. Longer text goes under it, short, or inside `<details>`. No page opens with a question to answer before anything is shown. Every page ends with `NextStep`.
 
 ## Content rules
 
