@@ -30,7 +30,7 @@ Use the classes in `src/design/is459.css` first (`wrap`, `band`, `field`, `btn`,
 | `PageOpening` | Top of a page: crumb, h1, lead, tab title |
 | `os.jsx`: `OsSwitch`, `useOS`, `Os` | macOS or Windows, remembered site-wide |
 | `code.jsx`: `Command`, `Code`, `Blank`, `CopyButton` | Commands, output with blanked values |
-| `Note`, `Icon` | Notes and the 67 icons |
+| `Note`, `Icon` | Notes and the icons |
 | `store.js`: `useStored`, `useSteps` | Saved in the browser: ticks, notes, choices |
 | `canvas.js`: `useStage`, `box`, `text`, `reducedMotion` | Canvas figures |
 | `course.js`: `WEEKS`, `labPath`, `REPO` | Week names and links |
