@@ -1,16 +1,28 @@
 import { Link, useParams } from 'react-router-dom'
 import PageOpening from '../../shared/PageOpening.jsx'
+import Icon from '../../shared/Icon.jsx'
+import { NextStep } from '../../shared/cards.jsx'
+import Picture from './Picture.jsx'
+import { Tabs } from './nav.jsx'
 import { COMPANIES } from './data/companies.js'
-import { Bullets, Out, Tech } from './parts.jsx'
+import { Bullets, Out, Tech, Longer } from './parts.jsx'
+import { kindOf, KIND_LINK, KIND_NAME } from './kind.js'
 import { Missing } from './Architectures.jsx'
 
 export default function Company() {
   const { id } = useParams()
-  const c = COMPANIES.find(x => x.id === id)
-  if (!c) return <Missing />
+  const i = COMPANIES.findIndex(x => x.id === id)
+  if (i < 0) return <Missing />
+  const c = COMPANIES[i], next = COMPANIES[(i + 1) % COMPANIES.length], kind = kindOf(c.pattern)
+  const steps = [
+    ['target', 'The problem', c.story?.need || c.challenge],
+    ['pipeline', 'What they built', c.story?.did || c.solution],
+    ['lightbulb', 'Take away', c.story?.copy || c.learnings[0]],
+  ]
   return (
     <>
-      <PageOpening crumb={<><Link to="/architectures/companies">Case studies</Link>, {c.company}</>} title={c.title} lead={c.subtitle || c.industry} tabTitle={c.company} />
+      <PageOpening small crumb={<Link to="/architectures/companies">Case studies</Link>} title={c.company} lead={c.title} tabTitle={c.company} />
+      <Tabs />
       {c.figures.length > 0 && (
         <section className="field band-s">
           <ul className="wrap arch-figures">
@@ -20,53 +32,33 @@ export default function Company() {
           </ul>
         </section>
       )}
-      <section className="band">
-        <div className="wrap prose arch-prose">
-          {c.since && <p className="def">{c.since.text} <Out href={c.since.source.url}>{c.since.source.title}</Out></p>}
-          {c.story ? (
-            <>
-              <h2>The problem</h2>
-              <p>{c.story.need}</p>
-              <h2>What they built</h2>
-              <p className="muted small">{c.industry}. {c.pattern}.</p>
-              <p>{c.story.did}</p>
-              <h2>What to take away</h2>
-              <p>{c.story.copy}</p>
-              <p><Out href={c.story.source.url}>{c.story.source.title}</Out></p>
-              <details className="arch-gap">
-                <summary>More from the earlier version of this page</summary>
-                <p>Not checked against a source.</p>
-                <Bullets items={c.pieces} />
-                <Tech names={c.technologies} />
-              </details>
-            </>
-          ) : (
-            <>
-              <p className="def">We have not checked this description of the system against a source. Read the company’s own writing before you quote it.</p>
-              <h2>The problem</h2>
-              <p>{c.challenge}</p>
-              <h2>What they built</h2>
-              <p className="muted small">{c.industry}. {c.pattern}.</p>
-              <p>{c.solution}</p>
-              <Bullets items={c.pieces} />
-              <Tech names={c.technologies} />
-              <h2>What to take away</h2>
-              <Bullets items={c.learnings} />
-            </>
-          )}
-          {c.reading.length > 0 && (
-            <>
-              <h2>Company reading</h2>
-              <ul className="b">{c.reading.map(r => <li key={r.url}><Out href={r.url}>{r.title}</Out></li>)}</ul>
-            </>
-          )}
-          <details>
-            <summary>Figures we could not source</summary>
-            <p>The earlier version of this site gave these without a source. They are not checked, so don’t quote them.</p>
-            <dl className="arch-dl">{c.unsourced.map(u => <div key={u.label}><dt>{u.label}</dt><dd>{u.value}</dd></div>)}</dl>
-          </details>
-        </div>
-      </section>
+      <div className="wrap arch-story-wrap">
+        {!c.story && <p className="def">Not checked against a source. Read the company’s own writing before you quote it.</p>}
+        {c.since && <p className="def">{c.since.text} <Out href={c.since.source.url}>Source</Out></p>}
+        <ol className="arch-story">
+          {steps.map(([icon, head, text]) => <li key={head}><Icon name={icon} size={52} /><h2>{head}</h2><p>{text}</p></li>)}
+        </ol>
+        <Link className="arch-closest" to={KIND_LINK[kind]}>
+          <span className="cards-art"><Picture kind={kind} /></span>
+          <span>Closest pattern<b>{KIND_NAME[kind]}</b></span>
+        </Link>
+        {c.story && <p className="small">Source: <Out href={c.story.source.url}>{c.story.source.title}</Out></p>}
+      </div>
+      <Longer>
+        <p className="muted small">{c.industry}. {c.pattern}.</p>
+        {c.story && <p className="muted small">The list below comes from the earlier version of this page and is not checked.</p>}
+        <h2>The pieces</h2>
+        <Bullets items={c.pieces} />
+        <Tech names={c.technologies} />
+        {c.learnings && <><h2>More to take away</h2><Bullets items={c.learnings.slice(1)} /></>}
+        {c.reading.length > 0 && (
+          <><h2>Company reading</h2><ul className="b">{c.reading.map(r => <li key={r.url}><Out href={r.url}>{r.title}</Out></li>)}</ul></>
+        )}
+        <h2>Figures we could not source</h2>
+        <p>The earlier version of this site gave these without a source. Don’t quote them.</p>
+        <dl className="arch-dl">{c.unsourced.map(u => <div key={u.label}><dt>{u.label}</dt><dd>{u.value}</dd></div>)}</dl>
+      </Longer>
+      <NextStep to={`/architectures/companies/${next.id}`} title={`Next: ${next.company}`} also={['/architectures/companies', 'All companies']} />
     </>
   )
 }
