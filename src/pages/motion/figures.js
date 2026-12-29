@@ -41,7 +41,66 @@ const COPY=[['A','B','C'],['A','B','D'],['A','C','D'],['B','C','D']],AGAIN=[['D'
 const blockIds={};{const seen={};COPY.forEach((m,i)=>m.forEach(b=>{const c=seen[b]=(seen[b]??-1)+1,at='ABCD'.indexOf(b);blockIds[i+b]=run(0,14).map(j=>c*56+at*14+j)}))}
 const nodes=(k,down,again)=>k.grid(COPY.map((m,i)=>{const extra=again?AGAIN.findIndex(a=>a[1]===i):-1;return{ids:[...m.flatMap(b=>blockIds[i+b]),...(extra>=0?run(168+extra*14,182+extra*14):[])],from:id=>id<168?id%56:'ABCD'.indexOf(AGAIN[(id-168)/14|0][0])*14+(id-168)%14,room:56,label:i===2&&down?(k.nar?'3, stopped':'Machine 3, stopped'):'Machine '+(i+1),style:i===2&&down?1:0,look:i===2&&down?2:5}}));
 
+/* Shapes used by the curriculum figures */
+const stations=(k,at,look)=>{const p=k.grid(['Make','Collect','Store','Process','Use'].map((label,i)=>({ids:i===at?run(0,56):[],room:56,cols:7,label,look:look||0,style:i===at?0:2})),5);p.forEach((b,i)=>p[i+1]&&k.arrow(b,p[i+1]))};
+const TUESDAY=i=>[1,2,4,7,9,12,15,16,19,22,26,27,31,33,36,38,41,44,45,50,52,55].includes(i);
+const SALES=Array.from({length:56},(_,i)=>i).filter(TUESDAY),GROUPS=[SALES.slice(0,4),SALES.slice(4,12),SALES.slice(12,14),SALES.slice(14,17),SALES.slice(17,22)];
+const byProduct=(k,top)=>{const names=['pens','socks','mugs','caps','bags'],order=top?[1,4,0,3,2]:[0,1,2,3,4];
+  k.grid(order.map((g,place)=>({ids:GROUPS[g],room:8,cols:2,label:names[g],look:top?(place<3?4:3):0})),5)};
+const script=(k,at)=>{const p=k.grid([{ids:at===0?run(0,48):[],room:48,cols:6,label:'Web API',style:at===0?0:2},{ids:at===1?run(0,48):[],room:48,cols:6,label:'Your script',look:i=>i%6>3?3:4,style:at===1?0:2},{ids:at===2?run(0,48).filter(i=>i%6<=3):[],room:48,cols:6,label:'weather.json',style:at===2?0:2}],3);k.arrow(p[0],p[1]);k.arrow(p[1],p[2])};
+const tasks=(k,done,failed)=>{const p=k.grid(['Fetch','Clean','Load','Report'].map((label,i)=>{const bad=failed&&i===done,ran=i<done||done===3,now=i===done&&!failed&&done<3;return{ids:run(i*24,i*24+24),cols:6,label,style:bad?1:0,look:bad?2:ran?0:now?4:3}}),4);p.forEach((b,i)=>p[i+1]&&k.arrow(b,p[i+1]))};
+const cloud=(k,at)=>{const names=['Storage','Database','Cluster'],p=[{ids:run(0,18),cols:6,label:'main.tf',look:4},...names.map((label,n)=>({ids:at?run(18+n*18,36+n*18):[],room:18,from:i=>(i-18)%18,cols:6,label,look:at===2?3:0,style:at===1?0:2}))];k.grid(p,4)};
+const models=(k,at)=>{const bad=i=>i%9===4,raw={ids:run(0,48),cols:6,label:'raw_users',look:i=>bad(i)?1:0},clean=run(0,48).filter(i=>!bad(i));
+  const p=k.grid([raw,{ids:at?clean.map(i=>i+48):[],room:48,from:i=>i-48,cols:6,label:'users',style:at?0:2},{ids:at===2?run(96,104):[],room:48,from:i=>(i-96)*5+48,cols:6,label:'users_by_city',look:4,style:at===2?0:2}],3);k.arrow(p[0],p[1]);k.arrow(p[1],p[2])};
+const gate=(k,at)=>{const p=k.grid([{ids:at===0?run(0,24):at===2?run(24,48):[],room:24,cols:6,label:'Producer',look:at===2?1:0},{ids:[],room:24,cols:6,label:at===2?'Check: failed':'Check',style:at===2?1:0},{ids:at?run(0,24):[],room:24,cols:6,label:'clicks table'}],3);k.arrow(p[0],p[1]);k.arrow(p[1],p[2])};
+
 export const FIGURES={
+/* One figure for each curriculum topic */
+'lifecycle':['The same events passing through five stages: made, collected, stored, processed and used',[
+  ['Make','A shopper taps buy. Each square is one event.',3,k=>stations(k,0)],
+  ['Collect','A queue or a job brings the events in.',3,k=>stations(k,1)],
+  ['Store','They are kept as they arrived.',3,k=>stations(k,2)],
+  ['Process','They are cleaned. Broken ones are set aside.',3,k=>stations(k,3,i=>i%11===5?1:0)],
+  ['Use','A dashboard, a report or a model reads the result.',3,k=>stations(k,4,i=>i%11===5?3:4)]]],
+'two-databases':['A table read by row for an app, and by column for a question over history',[
+  ['Change one order','An app database keeps each order together, so changing one is quick.',4,k=>{k.grid([{ids:run(0,48),cols:6,label:'Stored by row',look:i=>(i/6|0)===3?4:0}],1)}],
+  ['Add up one column','To total the prices, it still has to read every whole order.',4,k=>{k.grid([{ids:run(0,48),cols:6,label:'Stored by row',look:i=>i%6===4?4:0}],1)}],
+  ['Store by column','A warehouse keeps each column together, and reads only the one it needs.',4,k=>k.grid(['id','buyer','item','qty','price','date'].map((n,c)=>({ids:run(0,8).map(r=>r*6+c),cols:2,label:n,look:c===4?4:3})),6)]]],
+'normalise':['One wide table split into three, then joined into one flat table for searching',[
+  ['Everything repeated','Each order line repeats the buyer and the product.',4,k=>{k.grid([{ids:run(0,48),cols:8,label:'orders',look:i=>i%8>3?1:0}],1)}],
+  ['Write each fact once','Buyers and products get their own tables. A change is made in one place.',4,k=>k.grid([{ids:run(0,48).filter(i=>i%8<=3),cols:4,label:'orders'},{ids:[4,5,12,13,20,21,28,29],cols:2,label:'buyers',look:4},{ids:[6,7,14,15,22,23,30,31],cols:2,label:'products',look:4}],3)],
+  ['Repeat it to read fast','For search, one flat copy saves the joins.',4,k=>{k.grid([{ids:run(0,48),cols:8,label:'products_search'}],1)}]]],
+'sql':['Rows of sales filtered to Tuesdays, grouped by product, and the top three picked',[
+  ['FROM','Start with every sale.',3,k=>{k.grid([{ids:run(0,56),cols:14,label:'sales'}],1)}],
+  ['WHERE','Keep only the sales made on a Tuesday.',3.5,k=>{k.grid([{ids:run(0,56),cols:14,label:'sales',look:i=>TUESDAY(i)?4:3}],1)}],
+  ['GROUP BY','Put the same product together.',4,k=>byProduct(k)],
+  ['ORDER BY','The three biggest groups are the answer.',4,k=>byProduct(k,true)]]],
+'python':['A script asking an API for data, reshaping it and saving a file',[
+  ['Call','Your script asks a web API for data.',3.5,k=>script(k,0)],
+  ['Shape','It keeps what you need and fixes the types.',3.5,k=>script(k,1)],
+  ['Save','It writes a file that the next job can read.',3.5,k=>script(k,2)]]],
+'airflow':['Four tasks run in order; one fails and is tried again',[
+  ['Order','A schedule starts the first task. The others wait.',3,k=>tasks(k,0)],
+  ['Run','Each task starts when the one before it has finished.',3,k=>tasks(k,1)],
+  ['Fail','One task fails. Nothing after it runs.',3.5,k=>tasks(k,1,true)],
+  ['Retry','It is tried again, then the rest follow.',3.5,k=>tasks(k,3)]]],
+'docker':['A program that fails on a second machine, packed into an image, then run on three',[
+  ['Works here only','The second laptop is missing part of what the program needs.',4,k=>k.grid([{ids:run(0,24),cols:6,label:'Your laptop'},{ids:run(24,48),from:i=>i-24,cols:6,label:'Their laptop',style:1,look:i=>i<12?0:2}],2)],
+  ['Pack it','An image holds the program and everything it needs.',4,k=>{k.grid([{ids:run(0,24),cols:6,label:'Image',look:4}],1)}],
+  ['Run anywhere','Every machine starts the same container from it.',4,k=>k.grid([0,1,2].map(n=>({ids:run(n*24,n*24+24),from:i=>i%24,cols:6,label:['Laptop','Test server','Cloud'][n]})),3)]]],
+'iac':['A file describing cloud resources, which are created from it and later destroyed',[
+  ['Write','You describe what you want in a file.',3.5,k=>cloud(k,0)],
+  ['Apply','The tool creates what the file says.',4,k=>cloud(k,1)],
+  ['Destroy','Remove it all when you are done. The file stays, so you can build it again.',4,k=>cloud(k,2)]]],
+'dbt':['Raw rows turned into a clean table and then a summary, with a test',[
+  ['Raw','Data lands as it came, mistakes included.',3.5,k=>models(k,0)],
+  ['Model','Each new table is one SQL file.',4,k=>models(k,1)],
+  ['Test','Tests check every run, and the summary is built on clean rows.',4,k=>models(k,2)]]],
+'contract':['Rows checked against a contract on the way into a table; a bad batch is stopped',[
+  ['Promise','The team that makes the data writes down its shape.',3.5,k=>gate(k,0)],
+  ['Pass','Rows that keep the promise go into the table.',3.5,k=>gate(k,1)],
+  ['Stop','A batch that breaks it is stopped before anyone reads it.',4,k=>gate(k,2)]]],
+
 /* The film's story, for the home page */
 'story':['One event, then a flash sale, four machines with three copies of each block, one stopping, and a log read by two teams',[
   ['One square is one event','A shopper taps \u201cbuy\u201d. That is one event, and it is added to the end.',3,k=>k.put(SLOT[0],k.W/2-24,k.H/2-24,48,4)],

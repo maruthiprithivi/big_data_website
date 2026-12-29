@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import PageOpening from '../../shared/PageOpening.jsx'
+import { Opening } from './parts.jsx'
 import terms from './glossary.js'
 
 export default function Glossary() {
@@ -8,7 +7,7 @@ export default function Glossary() {
   const found = terms.filter((t) => `${t.term} ${t.def}`.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <>
-      <PageOpening crumb={<Link to="/learn">Learn</Link>} title="Glossary" lead="The words that keep coming up, in a sentence each." />
+      <Opening title="Glossary" line="One sentence for each word." />
       <div className="wrap learn-body">
         <label className="learn-search">Find a term<input type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <p className="small muted" aria-live="polite">{found.length} of {terms.length} terms</p>
