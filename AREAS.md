@@ -28,7 +28,7 @@ Use the classes in `src/design/is459.css` first (`wrap`, `band`, `field`, `btn`,
 | Import | For |
 | --- | --- |
 | `PageOpening` | Top of a page: crumb, h1, lead, tab title |
-| `cards.jsx`: `PictureCards`, `PictureCard`, `Squares`, `NextStep` | Choosing where to go, and what to do next |
+| `cards.jsx`: `PictureCards`, `PictureCard`, `Squares`, `SectionNav`, `NextStep` | Choosing where to go, and what to do next |
 | `os.jsx`: `OsSwitch`, `useOS`, `Os` | macOS or Windows, remembered site-wide |
 | `code.jsx`: `Command`, `Code`, `Blank`, `CopyButton` | Commands, output with blanked values |
 | `Note`, `Icon` | Notes and the icons |

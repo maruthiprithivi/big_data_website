@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import './cards.css'
 
 /* The site's way of choosing where to go: a picture, a short name, at most one short line.
@@ -45,6 +45,17 @@ export function NextStep({ to, title, also }) {
     <nav className="wrap cards-next" aria-label="Next">
       <Link className="btn main" to={to}>{title}</Link>
       {also && <Link className="btn" to={also[0]}>{also[1]}</Link>}
+    </nav>
+  )
+}
+
+/* The row of section links under a small h1. The current one is filled, like the top nav.
+   <SectionNav label="Architectures" items={[['/architectures', 'Patterns'], ['/architectures/schemas', 'Schemas']]} />
+   The first item is marked current only on its own address. */
+export function SectionNav({ items, label }) {
+  return (
+    <nav className="wrap cards-tabs" aria-label={label}>
+      {items.map(([to, name], i) => <NavLink key={to} to={to} end={i === 0}>{name}</NavLink>)}
     </nav>
   )
 }
