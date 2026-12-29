@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Hero from './Hero.jsx'
 import CourseLog from './CourseLog.jsx'
@@ -8,6 +8,8 @@ import Icon from '../../shared/Icon.jsx'
 import { OsSwitch } from '../../shared/os.jsx'
 import { Command } from '../../shared/code.jsx'
 import './home.css'
+
+const SquaresStory = lazy(() => import('../motion/SquaresStory.jsx'))
 
 const MORE = [
   ['/exercises', 'terminal', 'Exercises', 'Try HDFS, Kafka, MapReduce and Spark in the browser, with nothing to install.'],
@@ -55,6 +57,7 @@ export default function Home() {
           ))}
         </ul>
       </section>
+      <div className="wrap band-s"><Suspense fallback={null}><SquaresStory /></Suspense></div>
       <DataNodes />
       <Projects />
     </>
