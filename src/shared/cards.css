@@ -1,0 +1,18 @@
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:28px 20px}
+.cards a{display:grid;gap:6px;align-content:start;height:100%;color:var(--ink);text-decoration:none}
+.cards-art{display:grid;place-items:center;aspect-ratio:16/9;padding:20px;border-radius:var(--card);background:var(--field);margin-bottom:6px;transition:transform var(--commit) var(--out)}
+.cards-art svg{width:100%;height:100%;max-height:120px}
+.cards-event{fill:var(--event)}.cards-one{fill:var(--on-field)}
+.cards-off{fill:none;stroke:var(--field-soft);stroke-width:1.5;stroke-dasharray:4 3}
+.cards-arrow{fill:none;stroke:var(--on-field);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cards a:hover .cards-art{transform:translateY(-4px)}
+.cards a:hover .cards-title{color:var(--link);text-decoration:underline}
+.cards-title{font-size:22px;font-weight:750;letter-spacing:-.015em;line-height:1.2}
+.cards-title small{font-size:15px;font-weight:500;color:var(--soft);margin-inline-start:10px;letter-spacing:0}
+.cards-line{font-size:16px;line-height:1.45;color:var(--soft)}
+.cards-next{display:flex;flex-wrap:wrap;gap:10px;padding-block:44px 88px}
+.cards-tabs{display:flex;gap:4px;overflow-x:auto;padding-block:4px 24px;scrollbar-width:none}
+.cards-tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:var(--node);font-weight:600;font-size:16px;color:var(--ink);text-decoration:none}
+.cards-tabs a:hover{background:var(--pale)}
+.cards-tabs a[aria-current]{background:var(--ink);color:var(--paper)}
+.open.small-open{padding-block:28px 16px}.open.small-open h1{font-size:clamp(30px,4vw,44px)}

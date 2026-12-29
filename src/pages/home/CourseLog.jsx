@@ -13,10 +13,7 @@ export default function CourseLog() {
   return (
     <section className="band" id="weekly-labs">
       <div className="wrap">
-        <div className="head">
-          <h2>Eight labs, in order</h2>
-          <p className="muted">Each lab takes about 30 minutes in class. It turns blue when you finish its in-class steps, and the pointer moves on. Only this browser knows.</p>
-        </div>
+        <h2 className="home-h2">Eight labs, in order</h2>
         <div className="log">
           <div className="lane">
             <h3><Icon name="lab" />Labs</h3>
@@ -33,7 +30,7 @@ export default function CourseLog() {
             </div>
           </div>
         </div>
-        <p className="small muted home-under"><Link to="/learning-path">See how the weeks build on each other</Link></p>
+        <p className="small muted home-under"><Link to="/learning-path">How the weeks connect</Link></p>
       </div>
     </section>
   )
