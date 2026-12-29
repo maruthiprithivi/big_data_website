@@ -1,11 +1,5 @@
 import { lazy } from 'react'
 
-const Labs = lazy(() => import('./Labs.jsx'))
+const LabPage = lazy(() => import('./LabPage.jsx'))
 
-export const routes = [
-  { path: '/labs', component: Labs },
-  { path: '/labs/:week', component: Labs },
-  { path: '/setup', component: Labs },
-  { path: '/fix', component: Labs },
-  { path: '/learning-path', component: Labs },
-]
+export const routes = ['/labs', '/labs/:week', '/setup', '/fix', '/learning-path'].map(path => ({ path, component: LabPage }))
