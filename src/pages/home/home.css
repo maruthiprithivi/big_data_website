@@ -12,6 +12,7 @@
 .home-under{margin-top:26px}
 @media(max-width:900px){.home-hero-in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.home-figure{display:none}}
-/* six places: three across, two on a phone */
-.home-places .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* four places: four across, two on a narrow screen */
+.home-places .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.home-places .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.home-places .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.home-places .cards-art{padding:12px}.home-places .cards-title{font-size:18px}.home-places .cards-line{display:none}}

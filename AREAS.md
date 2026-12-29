@@ -11,7 +11,7 @@ Vite and React, deployed to Cloudflare Workers as a single-page app. Styles are 
 | `src/pages/playground` | Browser exercises |
 | `src/pages/architectures` | Architectures and case studies |
 | `src/pages/learn` | Curriculum and concepts |
-| `src/pages/motion` | Videos and motion graphics |
+| `src/pages/motion` | Moving figures used by labs and learn pages (no page of its own) |
 
 An area changes only its own folder, plus `public/<folder name>/` (for example `public/playground/`) for files served as they are and `scripts/<area>/` for its build scripts. Everything else is shared: ask for a change to it, `package.json` included. Push to your own branch from `redesign`.
 
@@ -35,7 +35,6 @@ Use the classes in `src/design/is459.css` first (`wrap`, `band`, `field`, `btn`,
 | `store.js`: `useStored`, `useSteps` | Saved in the browser: ticks, notes, choices |
 | `canvas.js`: `useStage`, `box`, `text`, `reducedMotion` | Canvas figures |
 | `course.js`: `WEEKS`, `labPath`, `REPO` | Week names and links |
-| `../design/yt-film.js` | Video player element |
 
 Link between pages with `Link` from `react-router-dom`.
 

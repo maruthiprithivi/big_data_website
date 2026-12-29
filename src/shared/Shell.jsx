@@ -2,7 +2,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useStored } from './store.js'
 import { REPO } from './course.js'
 
-export const NAV = [['/labs', 'Labs'], ['/exercises', 'Exercises'], ['/architectures', 'Architectures'], ['/learn', 'Learn'], ['/motion', 'Videos']]
+export const NAV = [['/labs', 'Labs'], ['/exercises', 'Exercises'], ['/architectures', 'Architectures'], ['/learn', 'Learn']]
 
 export const Mark = () => (
   <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
@@ -46,7 +46,6 @@ export default function Shell({ children }) {
             <Link to="/setup">Set up your laptop</Link>
             <Link to="/fix">Fix a problem</Link>
             <a href={REPO}>Labs on GitHub</a>
-            <a href="https://thelocalnode.dev">The Local Node</a>
           </nav>
         </div>
       </footer>

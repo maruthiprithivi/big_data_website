@@ -10,8 +10,6 @@ const PLACES = [
   ['/exercises', 'Exercises', 'Try it in your browser.', ['##.##.xx', '##.##.xx', '##.##.xx']],
   ['/architectures', 'Architectures', 'See how data platforms fit together.', ['##.>.###', '........', 'oo.>.###']],
   ['/learn', 'Learn', 'The ideas, one picture at a time.', ['......oo', '....####', '..######', '########']],
-  ['/motion', 'Videos', 'Watch the squares move.', ['##....', '####..', '#####o', '####..', '##....']],
-  ['/setup', 'Set up', 'Do this once, before week 1.', ['######', '#....#', '#.o..#', '######', '########']],
 ]
 
 const PROJECTS = [

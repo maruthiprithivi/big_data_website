@@ -6,10 +6,9 @@ import { routes as labs } from './pages/labs'
 import { routes as playground } from './pages/playground'
 import { routes as architectures } from './pages/architectures'
 import { routes as learn } from './pages/learn'
-import { routes as motion } from './pages/motion'
 import PageOpening from './shared/PageOpening.jsx'
 
-const all = [home, labs, playground, architectures, learn, motion].flat()
+const all = [home, labs, playground, architectures, learn].flat()
 
 /* A new page starts at the top. A #fragment scrolls to its target once the page has loaded. */
 function ScrollManager() {
