@@ -14,7 +14,6 @@ import Figure from '../motion/Figure.jsx'
 | `week-1` … `week-8` | The lab page of that week |
 | `batch`, `streaming`, `lambda`, `kappa`, `star-schema`, `snowflake-schema`, `mapreduce`, `spark` | Architecture and concept pages |
 | `lifecycle`, `two-databases`, `normalise`, `sql`, `python`, `airflow`, `docker`, `iac`, `dbt`, `contract` | Curriculum topics |
-| `story` | The film's story (also exported as `SquaresStory.jsx` for home) |
 
 `Figure` plays once when it comes on screen, pauses when it leaves, and has Play, a time bar and chapters.
 `<Figure name="sql" steps />` shows only numbered steps and Play.
@@ -27,4 +26,3 @@ Small figures the reader operates:
 | `Partitions.jsx` | Send an event, see which partition its key picks |
 | `Replicas.jsx` | Stop a machine, watch its blocks copied again |
 | `Commits.jsx` | Read, commit, crash, read again |
-| `Film.jsx` | The 29 second film and transcript. Pass `youtubeId` once it is uploaded |
