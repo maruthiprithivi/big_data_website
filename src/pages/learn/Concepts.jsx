@@ -1,4 +1,5 @@
 import { CONCEPTS } from './concepts.jsx'
+import { PictureCards, NextStep } from '../../shared/cards.jsx'
 import { Opening, Tile } from './parts.jsx'
 
 export default function Concepts() {
@@ -6,10 +7,11 @@ export default function Concepts() {
     <>
       <Opening title="Concepts you can try" line="Press, stop and break things to see what happens." />
       <div className="wrap learn-body">
-        <div className="learn-tiles">
+        <PictureCards label="Concepts">
           {CONCEPTS.map((c) => <Tile key={c.slug} to={`/learn/concepts/${c.slug}`} icon={c.icon} name={c.title} />)}
-        </div>
+        </PictureCards>
       </div>
+      <NextStep to="/learn" title="Back to topics" />
     </>
   )
 }

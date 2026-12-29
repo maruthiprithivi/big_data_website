@@ -1,20 +1,23 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { WEEKS, labPath } from '../../shared/course.js'
 import PageOpening from '../../shared/PageOpening.jsx'
+import Icon from '../../shared/Icon.jsx'
+import { NextStep } from '../../shared/cards.jsx'
+import { WEEKS, labPath } from '../../shared/course.js'
+import { Link } from 'react-router-dom'
 import Film from './Film.jsx'
 import Figure from './Figure.jsx'
-import SquaresStory from './SquaresStory.jsx'
 import Partitions from './Partitions.jsx'
 import Replicas from './Replicas.jsx'
 import Commits from './Commits.jsx'
 import './motion.css'
 
-const FIGURES = [
-  ['story', 'One square is one event', 'Step through the film at your own speed.', SquaresStory],
-  ['keys', 'Same key, same partition', 'Send an event and see where its key puts it.', Partitions],
-  ['copies', 'Stop a machine', 'Every block is kept three times. Press a machine to stop it.', Replicas],
-  ['commits', 'Keep your place', 'Two teams read one log. Read, commit, then crash one.', Commits],
+/* One thing on screen at a time: pick a picture, then play with it. */
+const PICKS = [
+  ['story', 'event', 'The whole story', () => <Figure name="story" steps />],
+  ['keys', 'key', 'Send an event', Partitions],
+  ['copies', 'replica', 'Stop a machine', Replicas],
+  ['commits', 'offset', 'Keep your place', Commits],
+  ['weeks', 'lab', 'Week by week', Weeks],
 ]
 
 function Weeks() {
@@ -23,34 +26,36 @@ function Weeks() {
     <>
       <div className="motion-weeks" role="group" aria-label="Week">
         {WEEKS.map((w) => (
-          <button type="button" className="btn" key={w.n} aria-pressed={w.n === week} onClick={() => setWeek(w.n)}>Week {w.n}, {w.short}</button>
+          <button type="button" className="btn" key={w.n} aria-pressed={w.n === week} onClick={() => setWeek(w.n)}>{w.n}. {w.short}</button>
         ))}
       </div>
-      <Figure key={week} name={`week-${week}`} />
+      <Figure key={week} name={`week-${week}`} steps />
       <p><Link to={labPath(week)}>Open the week {week} lab</Link></p>
     </>
   )
 }
 
 export default function Motion() {
+  const [pick, setPick] = useState('story')
+  const [, , title, Shown] = PICKS.find((p) => p[0] === pick)
   return (
     <>
-      <PageOpening title="Videos" lead="One short film, and figures you can stop, press and try." />
+      <PageOpening small title="Videos" lead="Watch the film, then try it yourself." />
       <div className="wrap motion-grid">
         <Film />
-        {FIGURES.map(([id, title, text, Figure]) => (
-          <section key={id} id={id} aria-labelledby={`${id}-h`}>
-            <h2 id={`${id}-h`}>{title}</h2>
-            <p className="muted">{text}</p>
-            <Figure />
-          </section>
-        ))}
-        <section aria-labelledby="weeks-h">
-          <h2 id="weeks-h">Week by week</h2>
-          <p className="muted">The idea behind each lab, as a picture. Pick a week.</p>
-          <Weeks />
+        <section aria-labelledby="motion-try">
+          <h2 id="motion-try">Try it</h2>
+          <div className="motion-picks" role="group" aria-label="Pick a figure">
+            {PICKS.map(([id, icon, name]) => (
+              <button type="button" key={id} aria-pressed={id === pick} onClick={() => setPick(id)}>
+                <span><Icon name={icon} size={52} color="var(--on-field)" /></span>{name}
+              </button>
+            ))}
+          </div>
+          <div aria-label={title} role="region"><Shown key={pick} /></div>
         </section>
       </div>
+      <NextStep to="/learn" title="Learn the topics" also={['/labs', 'Go to the labs']} />
     </>
   )
 }

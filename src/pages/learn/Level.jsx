@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { Code } from '../../shared/code.jsx'
 import { WEEKS, labPath } from '../../shared/course.js'
+import { NextStep } from '../../shared/cards.jsx'
 import Figure from '../motion/Figure.jsx'
 import data from './curriculum.js'
 import { TOPICS } from './topics.js'
@@ -57,12 +58,12 @@ export default function Level() {
           <ul>{level.references?.map((r) => <li key={r.url}><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></li>)}</ul>
         </details>
 
-        <nav className="learn-foot" aria-label="Previous and next topic">
-          {prev ? <Link to={`/learn/level/${prev.id}`}>Previous: {prev.name}</Link> : <span />}
+        <p className="learn-finish">
           <button type="button" className="btn" aria-pressed={finished} onClick={() => toggle(level.id)}>{finished ? 'Finished. Undo' : 'Mark as finished'}</button>
-          <Link className="btn main" to={next ? `/learn/level/${next.id}` : '/learn'}>{next ? `Next: ${next.name}` : 'All topics'}</Link>
-        </nav>
+        </p>
       </div>
+      <NextStep to={next ? `/learn/level/${next.id}` : '/learn'} title={next ? `Next: ${next.name}` : 'All topics'}
+        also={prev ? [`/learn/level/${prev.id}`, `Previous: ${prev.name}`] : ['/learn', 'All topics']} />
     </>
   )
 }

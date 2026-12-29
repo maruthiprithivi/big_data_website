@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import data from './curriculum.js'
 import { TOPICS } from './topics.js'
 import { useProgress } from './progress.js'
+import { PictureCards, NextStep } from '../../shared/cards.jsx'
 import { Opening, Tile } from './parts.jsx'
 
 const LEVELS = data.phases.flatMap((p) => p.levels)
@@ -25,14 +26,15 @@ export default function Curriculum() {
         {data.phases.map((phase) => (
           <section className="learn-phase" key={phase.id} aria-labelledby={`phase-${phase.id}`}>
             <h2 id={`phase-${phase.id}`}>{phase.id}. {phase.subtitle}</h2>
-            <div className="learn-tiles">
+            <PictureCards label={phase.subtitle}>
               {phase.levels.map((l) => (
                 <Tile key={l.id} to={`/learn/level/${l.id}`} icon={TOPICS[l.id].icon} name={l.name} done={done.includes(l.id)} />
               ))}
-            </div>
+            </PictureCards>
           </section>
         ))}
       </div>
+      <NextStep to="/learn/concepts" title="Try the concepts" also={['/labs', 'Go to the labs']} />
     </>
   )
 }

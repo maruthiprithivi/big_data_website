@@ -1,35 +1,21 @@
-import { useEffect } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import PageOpening from '../../shared/PageOpening.jsx'
 import Icon from '../../shared/Icon.jsx'
+import { PictureCard, SectionNav } from '../../shared/cards.jsx'
 
-/* The short opening of every Learn page: section links, crumb, title, one line. */
+const SECTIONS = [['/learn', 'Topics'], ['/learn/concepts', 'Concepts'], ['/learn/glossary', 'Glossary']]
+
+/* The short opening of every Learn page: section links, then a small h1 and one line. */
 export function Opening({ crumb, title, line, tabTitle, children }) {
-  useEffect(() => { document.title = `${tabTitle || title} · IS459` }, [title, tabTitle])
   return (
-    <div className="wrap learn-open">
-      <nav className="learn-tabs" aria-label="Learn">
-        <NavLink to="/learn" end>Topics</NavLink>
-        <NavLink to="/learn/concepts">Concepts</NavLink>
-        <NavLink to="/learn/glossary">Glossary</NavLink>
-      </nav>
-      {crumb && <p className="learn-crumb muted">{crumb}</p>}
-      <h1>{title}</h1>
-      {line && <p className="learn-line muted">{line}</p>}
-      {children}
-    </div>
+    <>
+      <SectionNav label="Learn" items={SECTIONS} />
+      <PageOpening small crumb={crumb} title={title} tabTitle={tabTitle} lead={line}>{children}</PageOpening>
+    </>
   )
 }
 
-/* A picture tile: the whole thing is the link. */
-export function Tile({ to, icon, name, line, done }) {
-  return (
-    <Link className="learn-tile" to={to}>
-      <span className="learn-pic"><Icon name={icon} size={60} color="var(--on-field)" /></span>
-      <b>{name}</b>
-      {line && <span className="muted">{line}</span>}
-      {done && <span className="learn-done">Finished</span>}
-    </Link>
-  )
+export function Tile({ to, icon, name, done }) {
+  return <PictureCard to={to} title={name} tag={done ? 'Finished' : undefined} picture={<Icon name={icon} size={96} color="var(--on-field)" />} />
 }
 
 export function Points({ items }) {

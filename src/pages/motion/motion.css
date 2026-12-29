@@ -35,13 +35,18 @@
 @keyframes fx-append{from{transform:translateX(36px);opacity:0}}
 @media(max-width:600px){.fx-slots{grid-template-columns:repeat(6,minmax(0,1fr))}.fx-row{grid-template-columns:minmax(0,1fr)}.fx-nodes{gap:6px}.fx-node{padding:6px;border-width:2px;min-height:230px;font-size:13px}.fx-node em{font-size:12px}}
 .film details{margin-top:10px}
-.motion-grid{display:grid;gap:clamp(40px,6vw,72px);padding-bottom:96px}
-.motion-grid h2{font-size:31px;margin-bottom:8px}
-.motion-weeks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.motion-weeks .btn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.motion-grid .fx+p{margin-top:14px}
-.motion-grid h2+p{margin-bottom:20px;max-width:64ch}
 @media(prefers-reduced-motion:reduce){.fx *,.fx{transition:none!important;animation:none!important}}
 .fx-steps{margin-top:12px}
 .fx-go{margin-inline-start:auto}
 .fx-line{margin:14px 0 0;min-height:3em;font-size:19px;font-weight:600;line-height:1.4;max-width:60ch}
+.motion-grid{display:grid;gap:clamp(32px,5vw,56px)}
+.motion-grid .film{width:min(100%,900px)}
+.motion-grid h2{font-size:31px;margin-bottom:14px}
+.motion-grid .fx+p{margin-top:14px}
+.motion-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.motion-picks button{display:grid;gap:8px;padding:0;border:0;background:none;color:var(--ink);font:650 16px/1.25 var(--font);cursor:pointer;align-content:start}
+.motion-picks span{display:grid;place-items:center;height:96px;border-radius:var(--card);background:var(--field);border:4px solid transparent}
+.motion-picks button[aria-pressed=true] span{border-color:var(--ink)}
+.motion-weeks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.motion-weeks .btn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media(max-width:700px){.motion-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.motion-picks span{height:76px}}
