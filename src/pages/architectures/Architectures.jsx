@@ -2,6 +2,7 @@ import { Routes, Route, Link } from 'react-router-dom'
 import PageOpening from '../../shared/PageOpening.jsx'
 import Index from './Index.jsx'
 import Pattern from './Pattern.jsx'
+import Schemas from './Schemas.jsx'
 import Schema from './Schema.jsx'
 import Companies from './Companies.jsx'
 import Company from './Company.jsx'
@@ -20,6 +21,7 @@ export default function Architectures() {
     <Routes>
       <Route index element={<Index />} />
       <Route path="flash-sale" element={<FlashSale />} />
+      <Route path="schemas" element={<Schemas />} />
       <Route path="schemas/:id" element={<Schema />} />
       <Route path="companies" element={<Companies />} />
       <Route path="companies/:id" element={<Company />} />
