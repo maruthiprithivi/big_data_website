@@ -1,5 +1,19 @@
-import PageOpening from '../../shared/PageOpening.jsx'
+import { Route, Routes } from 'react-router-dom'
+import Curriculum from './Curriculum.jsx'
+import Level from './Level.jsx'
+import Concept from './Concept.jsx'
+import Glossary from './Glossary.jsx'
+import Missing from './Missing.jsx'
+import './learn.css'
 
 export default function Learn() {
-  return <PageOpening title="Learn" lead="The curriculum and the ideas behind each week. This page is being built." />
+  return (
+    <Routes>
+      <Route index element={<Curriculum />} />
+      <Route path="level/:id" element={<Level />} />
+      <Route path="concepts/:slug" element={<Concept />} />
+      <Route path="glossary" element={<Glossary />} />
+      <Route path="*" element={<Missing />} />
+    </Routes>
+  )
 }
