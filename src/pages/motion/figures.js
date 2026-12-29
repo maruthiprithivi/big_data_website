@@ -101,15 +101,6 @@ export const FIGURES={
   ['Pass','Rows that keep the promise go into the table.',3.5,k=>gate(k,1)],
   ['Stop','A batch that breaks it is stopped before anyone reads it.',4,k=>gate(k,2)]]],
 
-/* The film's story, for the home page */
-'story':['One event, then a flash sale, four machines with three copies of each block, one stopping, and a log read by two teams',[
-  ['One square is one event','A shopper taps \u201cbuy\u201d. That is one event, and it is added to the end.',3,k=>k.put(SLOT[0],k.W/2-24,k.H/2-24,48,4)],
-  ['A flash sale opens','Busiest in the first minutes. White squares are one shopper. This is a drawing, not a measurement.',4.5,k=>{byTime(k)}],
-  ['Every block is kept three times','Four blocks, three copies of each, on four machines.',4.5,k=>nodes(k)],
-  ['One machine stops','Its copies are gone. Every block still has two others.',4,k=>nodes(k,1)],
-  ['Its blocks are copied again','Machines that still hold a block send it to one that doesn\u2019t.',4.5,k=>nodes(k,1,1)],
-  ['Same key, same partition','In a log, events with the same key go to the same partition.',4.5,k=>lanes(k)],
-  ['Every team keeps its own place','Each triangle is a team\u2019s place. Each step forward is a commit.',4.5,k=>lanes(k,[[.5,.42,.36],[.93,.79,.72]])]]],
 'week-1':['Shop events arriving in one hour, sorted by time, then only the first fifteen minutes',[
   ['Events arrive','Each square is one event from the sale. White squares are one shopper.',4,k=>k.log(run(0,EVENTS),'Everything, in the order it arrived')],
   ['Sort by time','Each column is five minutes. Most of the sale happens near midnight.',4,k=>{byTime(k)}],
