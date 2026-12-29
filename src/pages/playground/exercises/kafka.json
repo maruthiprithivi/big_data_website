@@ -2,9 +2,12 @@
   "id": "kafka",
   "title": "Keep the orders flowing",
   "week": 7,
-  "intro": "It is midnight on 12.12 and ShopLah's orders are pouring in. You run the Kafka cluster that carries them. Fix five things, one line at a time.",
+  "intro": "Run the cluster on the night of the sale. One line at a time.",
   "size": "Small numbers here: 12 orders and 3 brokers. The Week 7 lab runs the same cluster model with the full sale.",
-  "files": ["sim/kafka.py", "labs/lesson07/minikafka.py"],
+  "files": [
+    "sim/kafka.py",
+    "labs/lesson07/minikafka.py"
+  ],
   "steps": [
     {
       "id": "topic",
@@ -13,7 +16,9 @@
         "A topic is split into partitions, and each partition can be copied to several brokers.",
         "This code makes one partition with one copy. Change it so `orders` has 3 partitions and all 3 brokers hold a copy of each."
       ],
-      "given": ["`admin`, a client that manages the cluster"],
+      "given": [
+        "`admin`, a client that manages the cluster"
+      ],
       "starter": [
         "admin.create_topic(\"orders\", num_partitions=1, replication_factor=1)",
         "",
@@ -28,8 +33,12 @@
         "    print(\"partition\", p[\"partition\"], \"leader\", p[\"leader\"], \"copies on\", p[\"replicas\"])"
       ],
       "errors": [
-        {"match": "larger than the", "say": "Each copy needs its own broker, and there are only 3."}
-      ]
+        {
+          "match": "larger than the",
+          "say": "Each copy needs its own broker, and there are only 3."
+        }
+      ],
+      "goal": "Give `orders` 3 partitions, each copied to all 3 brokers."
     },
     {
       "id": "keys",
@@ -38,7 +47,9 @@
         "Every order sends three events: created, paid and shipped. Kafka keeps events in order only inside one partition.",
         "With no key, the events of one order get scattered. Choose a key that keeps each order in one partition."
       ],
-      "given": ["`events`, a list of 36 events such as `{\"order_id\": \"O01\", \"type\": \"paid\"}`"],
+      "given": [
+        "`events`, a list of 36 events such as `{\"order_id\": \"O01\", \"type\": \"paid\"}`"
+      ],
       "starter": [
         "producer = KafkaProducer()",
         "",
@@ -59,8 +70,12 @@
         "print(\"sent\", len(events), \"events\")"
       ],
       "errors": [
-        {"match": "key should be", "say": "A key must be text. Pick one field of the event, not the whole event."}
-      ]
+        {
+          "match": "key should be",
+          "say": "A key must be text. Pick one field of the event, not the whole event."
+        }
+      ],
+      "goal": "Choose a key that keeps each order in one partition."
     },
     {
       "id": "groups",
@@ -69,7 +84,10 @@
         "Two packers work in the same warehouse, but every order is being packed twice.",
         "Change the code so the packers share the work and each event is packed once."
       ],
-      "given": ["the `orders` topic with 36 events", "`pack(batch)`, which packs what a consumer polled"],
+      "given": [
+        "the `orders` topic with 36 events",
+        "`pack(batch)`, which packs what a consumer polled"
+      ],
       "starter": [
         "packer1 = KafkaConsumer(\"orders\", group_id=\"morning\", client_id=\"packer-1\")",
         "packer2 = KafkaConsumer(\"orders\", group_id=\"evening\", client_id=\"packer-2\")",
@@ -89,7 +107,8 @@
         "    pack(batch)",
         "    packer.commit()"
       ],
-      "errors": []
+      "errors": [],
+      "goal": "Make two packers share the work, so nothing is packed twice."
     },
     {
       "id": "commit",
@@ -98,7 +117,10 @@
         "packer-1 packs 10 events and crashes. packer-2 takes over, but it packs those 10 again.",
         "Add one line so packer-2 carries on where packer-1 stopped."
       ],
-      "given": ["the `orders` topic with 36 events", "`pack(batch)`"],
+      "given": [
+        "the `orders` topic with 36 events",
+        "`pack(batch)`"
+      ],
       "starter": [
         "first = KafkaConsumer(\"orders\", group_id=\"warehouse\", client_id=\"packer-1\")",
         "batch = first.poll(max_records=10)",
@@ -121,7 +143,8 @@
         "second = KafkaConsumer(\"orders\", group_id=\"warehouse\", client_id=\"packer-2\")",
         "pack(second.poll(max_records=500))"
       ],
-      "errors": []
+      "errors": [],
+      "goal": "After the crash, packer-2 must not repeat packer-1’s work. Add one line."
     },
     {
       "id": "replicas",
@@ -130,7 +153,10 @@
         "Broker 3 stops just before 30 payments arrive, and some of them fail.",
         "Change the topic so that every payment is stored even though broker 3 is down."
       ],
-      "given": ["`admin`", "`payments`, a list of 30 payments"],
+      "given": [
+        "`admin`",
+        "`payments`, a list of 30 payments"
+      ],
       "starter": [
         "admin.create_topic(\"payments\", num_partitions=3, replication_factor=1)",
         "admin.stop_broker(3)",
@@ -157,8 +183,12 @@
         "print(\"stored\", len(results) - len(failed), \"failed\", len(failed))"
       ],
       "errors": [
-        {"match": "larger than the", "say": "Create the topic before the broker stops, with at most 3 copies."}
-      ]
+        {
+          "match": "larger than the",
+          "say": "Create the topic before the broker stops, with at most 3 copies."
+        }
+      ],
+      "goal": "Broker 3 is down. Store all 30 payments anyway."
     }
   ]
 }
