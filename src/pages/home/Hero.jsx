@@ -5,14 +5,14 @@ import { WEEKS, labPath } from '../../shared/course.js'
 import { N, MINE, form } from './morph.js'
 
 const STORY = [
-  ['A flash sale opens', 'A million events in the first hour, most of them near midnight. Which products do you restock at 00:15?', 'Each column is five minutes. White squares are one shopper'],
-  ['Prices arrive in pages', 'A public API hands over history one page at a time. Ask, wait, follow the cursor, respect the limit.', 'Each block is one page'],
-  ['Messages land in the lake', 'Some orders are broken, late or sent twice. Good ones go to their day. Broken ones are set aside.', 'Coral squares are set aside'],
-  ['The lake becomes a star', 'Facts sit in the middle, with the dates, products and customers that explain them around the edge.', 'One fact table, three dimensions'],
-  ['The work is split up', 'The same job runs as many small tasks at once. Your laptop’s cores stand in for a cluster.', 'Each group is one core’s share'],
-  ['Every block has two spares', 'HDFS cuts a file into blocks and keeps each one on three machines. One machine stops and nothing is lost.', 'Coral outlines were on the lost node'],
-  ['One log, many readers', 'Events are written once. Each team moves through them at its own speed, and a triangle marks where it stopped.', 'Keyed by shopper, so the white squares share a partition'],
-  ['One task holds everyone up', 'The job is only as fast as its slowest task. One busy key sends most of the rows to the same place.', 'A drawing of a skewed job'],
+  ['A flash sale opens'],
+  ['Prices arrive in pages'],
+  ['Messages land in the lake'],
+  ['The lake becomes a star'],
+  ['The work is split up'],
+  ['Every block has two spares'],
+  ['One log, many readers'],
+  ['One task holds everyone up'],
 ]
 
 const clamp = v => Math.max(0, Math.min(1, v))
@@ -72,31 +72,25 @@ export default function Hero() {
 
   useEffect(() => { paint() }, [week]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [title, blurb, note] = STORY[week]
+  const [title] = STORY[week]
   return (
-    <section className="field hero">
-      <div className="wrap">
-        <div className="say">
+    <section className="field home-hero">
+      <div className="wrap home-hero-in">
+        <div>
           <h1>Learn big data by running it</h1>
-          <div>
-            <p className="lead">Eight weekly labs, with the ideas behind them. You run everything on your own laptop, and no cloud account is needed.</p>
-            <div className="row">
-              <Link className="btn main" to="/labs">Open a lab</Link>
-              <Link className="btn" to="/setup">Set up your laptop</Link>
-              {!still && <button type="button" className="btn" aria-pressed={paused} onClick={() => { anim.current.next = performance.now() / 1000 + 2; setPaused(p => !p) }}>{paused ? 'Play' : 'Pause'}</button>}
-            </div>
+          <p className="lead">Eight weekly labs on your own laptop.</p>
+          <div className="row">
+            <Link className="btn main" to="/labs/week-1">Start week 1</Link>
+            <Link className="btn" to="/setup">Set up your laptop</Link>
           </div>
         </div>
-        <canvas ref={ref} className="home-morph" role="img" aria-label="168 squares, each one a shop event, arranged to show the idea of the chosen week" />
-        <div className="cap" aria-live={paused ? 'polite' : 'off'}>
-          <div><h2>{title}</h2><p>{blurb}</p></div>
-          <div className="home-capnote"><p className="small">{note}</p><Link className="btn" to={labPath(week + 1)}>Open the week {week + 1} lab</Link></div>
+        <div className="home-figure">
+          <canvas ref={ref} className="home-morph" role="img" aria-label="Squares, each one a shop event, arranged to show the idea of one week's lab" />
+          <div className="home-caption">
+            <Link to={labPath(week + 1)}>Week {week + 1}: {title}</Link>
+            {!still && <button type="button" className="btn" aria-pressed={paused} onClick={() => { anim.current.next = performance.now() / 1000 + 2; setPaused(p => !p) }}>{paused ? 'Play' : 'Pause'}</button>}
+          </div>
         </div>
-      </div>
-      <div className="weeks home-weeks" role="group" aria-label="Choose a week">
-        {WEEKS.map((w, i) => (
-          <button key={w.n} type="button" aria-label={`Week ${w.n}, ${w.short}`} aria-pressed={i === week} onClick={() => { setPaused(true); setWeek(i) }}><b>{w.n}</b><span>{w.short}</span></button>
-        ))}
       </div>
     </section>
   )
