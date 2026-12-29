@@ -12,3 +12,5 @@ main:focus{outline:none}
 .cmd:last-child{border-bottom:0}
 @media(max-width:760px){.theme{position:absolute;top:8px;inset-inline-end:var(--gut)}.top .wrap{position:relative}}
 .note>div{overflow-wrap:anywhere}
+@media(max-width:760px){.top nav{gap:0}.top nav a{padding-inline:7px;font-size:15px}}
+@media(max-width:380px){.top nav a{padding-inline:5px;font-size:14px}}

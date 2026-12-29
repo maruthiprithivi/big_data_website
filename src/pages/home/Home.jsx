@@ -1,65 +1,53 @@
-import { lazy, Suspense, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
 import Hero from './Hero.jsx'
 import CourseLog from './CourseLog.jsx'
-import DataNodes from './DataNodes.jsx'
-import Projects from './Projects.jsx'
-import Icon from '../../shared/Icon.jsx'
-import { OsSwitch } from '../../shared/os.jsx'
-import { Command } from '../../shared/code.jsx'
+import { PictureCards, PictureCard, Squares } from '../../shared/cards.jsx'
+import { REPO } from '../../shared/course.js'
 import './home.css'
 
-const SquaresStory = lazy(() => import('../motion/SquaresStory.jsx'))
-
-const MORE = [
-  ['/exercises', 'terminal', 'Exercises', 'Try HDFS, Kafka, MapReduce and Spark in the browser, with nothing to install.'],
-  ['/architectures', 'cluster', 'Architectures', 'Compare the ways a data platform can be built, and see each one move.'],
-  ['/learn', 'book', 'Learn', 'The curriculum, and the ideas each lab is built on.'],
-  ['/motion', 'event', 'Videos', 'Short films and moving figures that show what the squares are doing.'],
+const PLACES = [
+  ['/labs', 'Labs', 'Run each week on your laptop.', ['##o.....', '####....', '######..', '########']],
+  ['/exercises', 'Exercises', 'Try it in your browser.', ['##.##.xx', '##.##.xx', '##.##.xx']],
+  ['/architectures', 'Architectures', 'See how data platforms fit together.', ['##.>.###', '........', 'oo.>.###']],
+  ['/learn', 'Learn', 'The ideas, one picture at a time.', ['......oo', '....####', '..######', '########']],
+  ['/motion', 'Videos', 'Watch the squares move.', ['##....', '####..', '#####o', '####..', '##....']],
+  ['/setup', 'Set up', 'Do this once, before week 1.', ['######', '#....#', '#.o..#', '######', '########']],
 ]
 
-function StartHere() {
-  return (
-    <section className="tint band">
-      <div className="wrap home-start">
-        <div>
-          <h2>First time here?</h2>
-          <p className="muted">Do this once, before week 1. You need Docker Desktop and Git. The first download is about 800 MB.</p>
-          <ol>
-            <li><b>Get the labs.</b> Clone the repository and open its folder.</li>
-            <li><b>Run setup.</b> It checks Docker, downloads the lab image and starts it.</li>
-            <li><b>Open week 1.</b> Run each step, then answer its questions from your own output.</li>
-          </ol>
-          <div className="row"><Link className="btn main" to="/setup">Read the setup guide</Link><Link className="btn" to="/fix">Fix a problem</Link></div>
-        </div>
-        <div className="home-cmds">
-          <OsSwitch />
-          <Command mac="git clone https://github.com/maruthiprithivi/is459_labs.git" />
-          <Command mac="cd is459_labs" />
-          <Command mac="./lab.sh setup" win="powershell -NoProfile -ExecutionPolicy Bypass -File .\lab.ps1 setup" />
-        </div>
-      </div>
-    </section>
-  )
-}
+const PROJECTS = [
+  ['velocity-showdown', 'Velocity Showdown', 'Three live streams. After week 7.', ['#.#.#.#.', '########', '.....o..']],
+  ['blockchain-ingestion', 'Blockchain ingestion', 'Blocks into a database. After week 2.', ['##.##.oo', '##>##>oo']],
+  ['campusstream-agent-lab', 'CampusStream', 'Check what an AI tells you. After week 4.', ['o.>.##', '......', '##.<.#']],
+]
 
 export default function Home() {
   useEffect(() => { document.title = 'IS459, learn big data by running it' }, [])
   return (
     <>
       <Hero />
-      <StartHere />
-      <CourseLog />
-      <section className="band-s">
-        <ul className="wrap home-more">
-          {MORE.map(([to, icon, name, what]) => (
-            <li key={to}><Link to={to}><Icon name={icon} size={48} /><h3>{name}</h3><p>{what}</p></Link></li>
-          ))}
-        </ul>
+      <section className="wrap home-places" aria-labelledby="places">
+        <h2 id="places">Where do you want to go?</h2>
+        <PictureCards label="Parts of the site">
+          {PLACES.map(([to, title, line, rows]) => <PictureCard key={to} to={to} title={title} line={line} picture={<Squares rows={rows} />} />)}
+        </PictureCards>
       </section>
-      <div className="wrap band-s"><Suspense fallback={null}><SquaresStory /></Suspense></div>
-      <DataNodes />
-      <Projects />
+      <CourseLog />
+      <section className="band tint" aria-labelledby="projects">
+        <div className="wrap">
+          <h2 id="projects" className="home-h2">Bigger projects</h2>
+          <ul className="cards">
+            {PROJECTS.map(([dir, title, line, rows]) => (
+              <li key={dir}>
+                <a href={`${REPO}/tree/main/projects/${dir}`}>
+                  <span className="cards-art" aria-hidden="true"><Squares rows={rows} /></span>
+                  <span className="cards-title">{title}</span>
+                  <span className="cards-line">{line}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </>
   )
 }

@@ -1,26 +1,17 @@
-.home-morph{height:clamp(300px,40vh,430px);margin-top:26px}
-.home-weeks{grid-template-columns:repeat(8,minmax(0,1fr))}
-.home-capnote{display:grid;gap:10px;justify-items:end;text-align:end}
+.home-hero{padding-block:clamp(24px,4vw,44px)}
+.home-hero-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 56px;align-items:center}
+.home-hero h1{font-size:clamp(36px,4.6vw,62px)}
+.home-hero .lead{margin-top:14px;color:var(--field-soft)}
+.home-hero .row{margin-top:20px}
+.home-morph{height:260px}
+.home-caption{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:8px;font-weight:650}
+.home-places{padding-block:44px 8px}
+.home-places h2,.home-h2{font-size:31px;margin-bottom:24px}
 .cells .home-cell{display:block;min-height:0;padding:0;border:0;background:none;color:inherit;border-radius:0;font:inherit}
 .home-cell small{display:block;font-size:14px;font-weight:500;margin-top:4px}
 .home-under{margin-top:26px}
-.home-start{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 64px;align-items:start}
-.home-start p{margin-top:14px;max-width:48ch}
-.home-start ol{counter-reset:n;margin:18px 0 24px}
-.home-start li{counter-increment:n;position:relative;padding-inline-start:38px;margin-top:14px;max-width:52ch}
-.home-start li::before{content:counter(n);position:absolute;left:0;top:.1em;width:24px;height:24px;border-radius:var(--cell);background:var(--pale);font:600 15px/24px var(--font-code);text-align:center}
-.home-cmds{display:grid;gap:12px;justify-items:start}
-.home-cmds .term-box{justify-self:stretch}
-.home-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px}
-.home-more a{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start;gap:4px 18px;padding:22px 0;border-top:1px solid var(--rule);text-decoration:none;color:var(--ink);height:100%}
-.home-more svg{grid-row:span 2}
-.home-more h3{color:var(--link)}
-.home-more p{color:var(--soft);font-size:16px}
-.home-more a:hover h3{text-decoration:underline}
-.home-nmsg{font-weight:650;min-height:3.2em}
-.home-gap{margin-top:14px}
-.home-soft{color:var(--code-soft)}
-.home-append{animation:home-append var(--append) var(--out)}
-@keyframes home-append{from{opacity:0;transform:translateX(24px)}}
-@media(max-width:900px){.home-start,.home-more{grid-template-columns:minmax(0,1fr)}.home-weeks{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@media(max-width:760px){.home-morph{height:310px}.home-capnote{justify-items:start;text-align:start}}
+@media(max-width:900px){.home-hero-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.home-figure{display:none}}
+/* six places: three across, two on a phone */
+.home-places .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.home-places .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.home-places .cards-art{padding:12px}.home-places .cards-title{font-size:18px}.home-places .cards-line{display:none}}
