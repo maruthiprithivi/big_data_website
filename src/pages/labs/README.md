@@ -2,6 +2,9 @@
 
 `/labs`, `/labs/week-1` to `week-8`, `/setup`, `/fix` and `/learning-path`.
 
+`/labs` is picture cards (`LabsHome.jsx`). On the other pages only what a student needs next is open: commands, one step at
+a time, and closed boxes for the rest.
+
 The text is not written here. `scripts/labs/build_content.py` makes `content/*.json` from
 [is459_labs](https://github.com/maruthiprithivi/is459_labs): the READMEs, step docstrings and docs,
 plus the blanked sample output and diagrams in its `site/` folder.

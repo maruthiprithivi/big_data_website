@@ -9,6 +9,7 @@ export function drawProgress(root, done) {
     b.textContent = done(w, n) ? 'Finished. Undo' : 'Mark as finished'
     b.classList.toggle('main', !done(w, n))
   })
+  all('[data-mark]').forEach(card => card.classList.toggle('done', done(...card.dataset.mark.split('-').map(Number))))
   all('[data-prog]').forEach(p => {
     const w = +p.dataset.prog, need = JSON.parse(p.dataset.all)
     p.innerHTML = `<span>${need.filter(x => done(w, x)).length} of ${need.length} finished</span>`
@@ -69,7 +70,7 @@ export function enhance(root, live) {
   })
 
   function search(input) {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean), items = all('.fixes details')
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean), items = all('.labs-group details')
     let n = 0
     items.forEach(d => {
       const hit = words.every(w => d.textContent.toLowerCase().includes(w))
@@ -77,7 +78,11 @@ export function enhance(root, live) {
       d.open = false
       if (hit) n++
     })
-    all('.fixes section').forEach(s => { s.hidden = ![...s.querySelectorAll('details')].some(d => !d.hidden) })
+    all('.labs-group').forEach(group => {
+      const hits = [...group.querySelectorAll('details')].some(d => !d.hidden)
+      group.hidden = !hits
+      group.open = hits && words.length > 0
+    })
     if (words.length && n === 1) items.find(d => !d.hidden).open = true
     root.querySelector('#found').textContent = !words.length ? ''
       : n ? `${n} ${n === 1 ? 'fix' : 'fixes'} found`

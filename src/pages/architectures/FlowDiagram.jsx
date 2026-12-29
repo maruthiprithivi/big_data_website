@@ -53,7 +53,7 @@ export default function FlowDiagram({ name, nodes, edges }) {
   return (
     <div className="arch-flow">
       <div className="arch-flow-bar">
-        <p>Press a box to see what it does.</p>
+        <p>Press a box.</p>
         {!still && <button type="button" className="btn" onClick={() => setPaused(!paused)}>{paused ? 'Play' : 'Pause'}</button>}
       </div>
       <svg ref={svg} viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: width }} role="group" aria-label={`${name}: how data moves`}>
