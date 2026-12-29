@@ -339,6 +339,43 @@ def output(n, s):
     return f'<pre tabindex="0" role="region" aria-label="Shape of the output, values blanked">{shown}</pre>'
 
 
+def fold(title, body, open_=False, id_="", note=""):
+    """A closed box with a short title. Everything a page does not need at first sight goes in one."""
+    attrs = (f' id="{id_}"' if id_ else "") + (" open" if open_ else "")
+    extra = f"<small>{note}</small>" if note else ""
+    return f'<details class="labs-fold"{attrs}><summary><span>{title}</span>{extra}</summary><div class="labs-in">{body}</div></details>'
+
+
+def card(number, title, body, note="", id_="", mark="", open_=False):
+    """A numbered step that opens. The number square turns solid when the step is finished."""
+    attrs = (f' id="{id_}"' if id_ else "") + (f' data-mark="{mark}"' if mark else "") + (" open" if open_ else "")
+    extra = f"<small>{note}</small>" if note else ""
+    return f'<details class="labs-card"{attrs}><summary><i>{number}</i><span>{title}</span>{extra}</summary><div class="labs-in">{body}</div></details>'
+
+
+def picture(src, s):
+    """What one step reads, and what it calls or makes, as a row of boxes and arrows."""
+    names, edges = graph(src)
+    me = f"s{s}"
+    if me not in names:
+        return ""
+
+    def short(text):
+        first = re.split(r"<br/?>", text)[0]
+        return esc(html.unescape(re.sub(r"^\d+ · ", "", first)))
+
+    def column(title, items):
+        if not items:
+            return ""
+        return f"<div><small>{title}</small>" + "".join(f"<p>{short(x)}</p>" for x in items) + "</div>"
+
+    takes = column("Reads", [names[a] for a, _, b in edges if b == me and a in names])
+    gives = column("Calls or makes", [names[b] for a, _, b in edges if a == me and b in names])
+    arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>'
+    me_box = f'<div class="labs-me"><small>Step {s}</small><p>{short(names[me])}</p></div>'
+    return '<div class="labs-flow">' + (takes + arrow if takes else "") + me_box + (arrow + gives if gives else "") + "</div>"
+
+
 def step(w, s):
     title, about = docstring(w["steps"][s], w["n"])
     named = next((v for k, v in w["secs"].items() if k.startswith(f"Step {s} ·")), None)
@@ -356,15 +393,17 @@ def step(w, s):
         about = md(re.sub(r"\*\*Question \d+\.\*\* .+", "", named), w["src"])
         if think:
             about += f'<div class="note">{icon("lightbulb")}<p>{inline(think[1], w["src"])}</p></div>'
-    when = f"Step {s}, about {w['rows'][s][1]} minutes" if s in w["rows"] else f"Step {s}, homework"
+    when = f"about {w['rows'][s][1]} min" if s in w["rows"] else "homework"
     foot = "Shape only. Your own values go in the gaps."
     if (w["n"], s) == (2, 1):
         foot += " Recorded with --replay: yours is live, unless the API can’t be reached."
     if (w["n"], s) == (3, 2):
         foot += " Recorded with --mock. With MongoDB running, the first line says you are connected."
-    return (f'<section class="step" id="step-{s}"><div><h2>{inline(title, w["src"])}</h2><div class="about">{about}</div><p class="muted">{when}</p>'
-            f'<button class="btn" data-step="{w["n"]}-{s}">Mark as finished</button></div>'
-            + command(mac, note=output(w["n"], s) + f"<p>{foot}</p>") + "</section>")
+    body = (picture(w["text"], s) + command(mac)
+            + fold("What this step does", about)
+            + fold("What you should see", f'<div class="term-box">{output(w["n"], s)}<p>{foot}</p></div>')
+            + f'<button class="btn" data-step="{w["n"]}-{s}">Mark as finished</button>')
+    return card(s, inline(title, w["src"]), body, note=when, id_=f"step-{s}", mark=f'{w["n"]}-{s}')
 
 
 def fixes(w):
@@ -374,6 +413,16 @@ def fixes(w):
     return ('<details open><summary>I don’t know what’s wrong</summary><p>Run the doctor. It checks Docker, memory, ports and the simulator. '
             f'Read it from the top and fix the first problem you see.</p>{command("./lab.sh doctor")}</details>{own}'
             '<p class="after"><a href="/fix">Search all the fixes</a></p>')
+
+
+def first_sentence(text):
+    return re.split(r"(?<=[.!?])\s+(?=[A-Z])", text.strip())[0]
+
+
+def next_step(to, title, also=None):
+    """The same markup as NextStep in src/shared/cards.jsx."""
+    other = f'<a class="btn" href="{also[0]}">{also[1]}</a>' if also else ""
+    return f'<nav class="wrap cards-next" aria-label="Next"><a class="btn main" href="{to}">{title}</a>{other}</nav>'
 
 
 def lab_page(w, everyone):
@@ -387,12 +436,12 @@ def lab_page(w, everyone):
     same = {2: ("Everyone’s numbers match", "Except step 1, which is live"), 5: ("Same data for everyone", "Timings depend on your laptop")}.get(
         n, ("Everyone’s numbers match", "The data comes from a fixed seed"))
     mins = sum(int(m) for _, m in w["rows"].values())
-    body = [opening(f'<a href="/#labs">Labs</a>, week {n}', esc(w["title"]), inline(story, src)),
-            f'<div class="facts"><div><b>30 minutes in class</b>{len(w["need"])} steps, about {mins} minutes, then discussion</div>'
-            f'<div><b>No cloud account</b>Docker on your laptop</div><div><b>{same[0]}</b>{same[1]}</div></div></div>',
-            f'<div class="tint"><div class="wrap bar">{SWITCH}<div class="prog" data-prog="{n}" data-all="{json.dumps(w["need"])}" role="status"></div></div></div>']
+    lead = inline(w["story"].rstrip(".") + "." if w["story"] else first_sentence(story), src)
+    body = [f'<div class="wrap open small-open"><p class="crumb muted"><a href="/labs">Labs</a>, week {n}</p><h1>{esc(w["title"])}</h1>'
+            f'<p class="lead muted">{lead}</p><p class="labs-meta">{len(w["need"])} steps in class, about {mins} minutes</p></div>',
+            f'<div class="tint"><div class="wrap bar">{SWITCH}<div class="prog" data-prog="{n}" data-all="{json.dumps(w["need"])}" role="status"></div></div></div>',
+            figure(f"week-{n}")]
 
-    body.append(figure(f"week-{n}"))
     rows = re.findall(r"^\| \*\*(.+?)\*\* \| (.+?) \|$", secs.get("How this week connects", ""), re.M)
     links = "".join(f"<div><dt>{k}</dt><dd>" + "".join(f"<p>{inline(x, src)}</p>" for x in v.split("<br>")) + "</dd></div>" for k, v in rows)
     start = "./lab.sh start 3" if n == 3 else "./lab.sh start"
@@ -401,49 +450,71 @@ def lab_page(w, everyone):
     if "For MongoDB" in need:
         need = "the lab container running. The command below also starts MongoDB, a separate download of about 300 MB, so run it once before class."
         rest = re.sub(r"```bash.*?```", "", rest, flags=re.S).strip()
-    body.append(f'<div class="wrap two before"><section><h2 class="h-small">Before you start</h2><p>You need {inline(need, src)}</p>'
-                f'{command(start)}{md(rest, src)}</section>'
-                f'<section><h2 class="h-small">How this week connects</h2><dl class="links">{links}</dl><p><a href="/learning-path">See the whole learning path</a></p></section></div>')
+    about = (f'<p>{inline(story, src)}</p><p>You need {inline(need, src)}</p>{md(rest, src)}'
+             f'<p>No cloud account: Docker on your laptop. {same[0]}: {same[1][0].lower() + same[1][1:]}.</p>'
+             f'<dl class="links">{links}</dl><p><a href="/learning-path">See the whole learning path</a></p>')
 
-    body.append('<div class="wrap">' + "".join(step(w, s) for s in w["steps"]) + "</div>")
+    body.append('<div class="wrap labs-steps"><h2>Start the lab</h2>' + command(start)
+                + '<p class="labs-meta"><a href="/setup">First time? Set up your laptop</a></p>'
+                + fold("About this lab", about)
+                + "<h2>Run the steps</h2>" + "".join(step(w, s) for s in w["steps"]) + "</div>")
 
-    more = re.sub(r"(?:^\|.*\|\n?)+|^(?:Keep|Steps 2 and 3|The step-by-step).*$", "", w["path"], flags=re.M).strip()
-    if more:
-        body.append(f'<div class="tint band-s"><div class="wrap prose"><h2 class="h-small">Look inside</h2>{md(more, src)}</div></div>')
     if n in EXERCISES:
         page, name = EXERCISES[n]
-        body.append(f'<section class="field band-s"><div class="wrap head"><div><h2>{name}</h2><p class="lead">The same rules as the lab, with nothing to install. A way in if Docker isn’t ready yet.</p></div>'
+        body.append(f'<section class="field band-s"><div class="wrap head"><div><h2>{name}</h2><p class="lead">No Docker needed.</p></div>'
                     f'<a class="btn main" href="{page}">Open the exercise</a></div></section>')
 
     qs = re.findall(r"^\d+\. (.+)$", secs[next(k for k in secs if k.startswith(QUESTIONS))], re.M)
     asked = "".join(f'<li><label for="q{i}">{inline(q, src)}</label><textarea id="q{i}" data-note="{n}-{i}" rows="3" placeholder="Your answer, in two or three sentences"></textarea></li>'
                     for i, q in enumerate(qs, 1))
-    body.append('<section class="wrap qs" id="questions"><div class="head"><h2>Discuss from your own output</h2><p class="muted">Bring your numbers to class. What you type here stays in this browser: nobody else can see it.</p></div>'
-                f'<ol>{asked}</ol><button class="btn" data-copy-notes>Copy my answers</button></section>')
+    questions = ('<p class="muted">Bring your numbers to class. What you type stays in this browser.</p>'
+                 f'<ol class="labs-qs">{asked}</ol><button class="btn" data-copy-notes>Copy my answers</button>')
 
     wide = withhold(n, svg(f"week{n}", read(src)))
+    whole = f'<div class="scroll" tabindex="0" role="region" aria-label="Diagram of the week {n} lab">{wide}</div>'
+    more = re.sub(r"(?:^\|.*\|\n?)+|^(?:Keep|Steps 2 and 3|The step-by-step).*$", "", w["path"], flags=re.M).strip()
     connect = re.search(r"\*\*Connect the weeks \(optional\)\.\*\* (.+)", secs.get("How this week connects", ""))
     further = md(secs.get("Going further", ""), src).replace("<ul>", '<ul class="b">')
-    body.append(f'<section class="tint band"><div class="wrap"><div class="head"><h2>How the lab fits together</h2><p class="muted">What each step reads, and what it calls or makes.</p></div>{flow(w["text"], w["steps"])}'
-                f'<details class="whole"><summary>See it as one diagram</summary><div class="scroll" tabindex="0" role="region" aria-label="Diagram of the week {n} lab">{wide}</div></details></div></section>')
-    body.append(f'<div class="wrap two after-lab"><section><h2 class="h-small">If something goes wrong</h2>{fixes(w)}</section>'
-                f'<section class="prose"><h2 class="h-small">Going further</h2>{further}'
-                + (f'<h3>Connect the weeks</h3><p>{inline(connect[1], src)}</p>' if connect else "")
-                + f'<p><a href="{REPO}/tree/main/labs/lesson{n:02d}">Read the code for this lab</a></p></section></div>')
+    if connect:
+        further += f'<h3>Connect the weeks</h3><p>{inline(connect[1], src)}</p>'
+    further += f'<p><a href="{REPO}/tree/main/labs/lesson{n:02d}">Read the code for this lab</a></p>'
+    body.append('<div class="wrap labs-steps labs-after"><h2>After the steps</h2>'
+                + fold("Questions to discuss in class", questions, id_="questions", note=f"{len(qs)} questions")
+                + fold("The whole lab in one picture", whole)
+                + (fold("Look inside", md(more, src)) if more else "")
+                + fold("Something went wrong?", fixes(w))
+                + fold("Going further", further) + "</div>")
     near = {x["n"]: x for x in everyone}
-    nav = "".join(f'<a class="btn" href="/labs/week-{k}">Week {k}: {esc(near[k]["title"])}</a>' for k in (n - 1, n + 1) if k in near)
-    body.append(f'<nav class="wrap row nextprev" aria-label="Other weeks">{nav}</nav>')
+    if n + 1 in near:
+        body.append(next_step(f"/labs/week-{n + 1}", f"Next: week {n + 1}, {esc(near[n + 1]['title'])}", ("/labs", "All labs")))
+    else:
+        body.append(next_step("/learning-path", "See the learning path", ("/labs", "All labs")))
     write(f"week-{n}", f"Week {n}: {w['title']} · IS459", "\n".join(body), about=w["story"] or story)
 
 
 # ---- Guides ------------------------------------------------------------------------------------
 
-def guide(path, src, crumb, title, lead, text, between="", toc=None):
-    names = toc or [h for h in re.findall(r"^## (.+)$", text, re.M)]
-    contents = "".join(f'<a href="#{slug(h)}">{esc(re.sub("`", "", h))}</a>' for h in names)
-    body = md(text, src).replace("<ul>", '<ul class="b">')
-    write(path, f"{title} · IS459", f'{opening(crumb, title, lead)}</div><div class="tint"><div class="wrap bar">{SWITCH}</div></div>{between}'
-          f'<div class="wrap doc guide"><nav class="toc" aria-label="On this page">{contents}</nav><article class="prose">{body}</article></div>', about=re.sub("<.*?>", "", lead))
+def top(crumb, title, lead, switch=True):
+    bar = f'<div class="tint"><div class="wrap bar">{SWITCH}</div></div>' if switch else ""
+    return f'<div class="wrap open small-open"><p class="crumb muted">{crumb}</p><h1>{title}</h1><p class="lead muted">{lead}</p></div>{bar}'
+
+
+def items(body):
+    """A README section with a numbered list: (text before it, [(title, body)], text after it)."""
+    before, rows, after = [], [], []
+    for line in body.split("\n"):
+        start = re.match(r"\d+\. \*\*(.+?)\*\*\s*(.*)", line)
+        if start:
+            rows.append([start[1].rstrip(".:"), [start[2]]])
+        elif rows and not after and (not line.strip() or line.startswith("   ")):
+            rows[-1][1].append(line[3:])
+        elif rows:
+            after.append(line)
+        else:
+            before.append(line)
+    if not rows:
+        sys.exit("docs/SETUP.md has changed: a platform section has no numbered steps")
+    return "\n".join(before).strip(), [(t, "\n".join(x).strip()) for t, x in rows], "\n".join(after).strip()
 
 
 def setup_page():
@@ -451,35 +522,55 @@ def setup_page():
     text = re.sub(r"^# .+\n|^- \[.*\]\(#.*\)\n", "", read(src), flags=re.M)
     lead, _, text = text.strip().partition("\n## ")
     parts = sections("## " + text)
-    text = "".join(f'<div class="only-{"mac" if k == "macOS" else "win"}">\n\n## {k}\n\n{v}\n\n</div>\n\n' if k in ("macOS", "Windows") else f"## {k}\n\n{v}\n\n"
-                   for k, v in parts.items() if k)
-    guide("setup", src, "Before week 1", "Set up your laptop", inline(lead.strip(), src), text,
-          toc=[k for k in parts if k and k not in ("macOS", "Windows")])
+    body = [top("Before week 1", "Set up your laptop", "Do this once, before week 1. About 20 minutes."), '<div class="wrap labs-steps">',
+            fold("What your laptop needs", md(lead.strip(), src))]
+    count = {}
+    for name, os_ in (("macOS", "mac"), ("Windows", "win")):
+        before, rows, after = items(parts[name])
+        count[os_] = len(rows)
+        cards = "".join(card(i, inline(title, src), md(rest, src), id_=f"{os_}-{i}", open_=i == 1) for i, (title, rest) in enumerate(rows, 1))
+        notes = "\n\n".join(x for x in (before, after) if x)
+        body.append(f'<div class="only-{os_}" id="{slug(name)}">{cards}{fold("Good to know", md(notes, src)) if notes else ""}</div>')
+    if count["mac"] != count["win"]:
+        sys.exit("docs/SETUP.md has changed: macOS and Windows no longer have the same number of steps")
+    check = "Check that it worked"
+    body.append(card(count["mac"] + 1, check, md(parts[check], src), id_=slug(check)))
+    for name, value in parts.items():
+        if name and name not in ("macOS", "Windows", check):
+            body.append(fold(inline(name, src), md(value, src), id_=slug(name)))
+    body.append("</div>")
+    body.append(next_step("/labs/week-1", "Start the week 1 lab", ("/fix", "Something went wrong?")))
+    write("setup", "Set up your laptop · IS459", "".join(body), about="Set up your laptop for the labs, on macOS or Windows.")
 
 
 def fix_page():
     src = "docs/TROUBLESHOOTING.md"
     out = []
+    pictures = {"Week-specific": "lab", "Standalone projects": "cases", "Start completely fresh": "reset"}
     for name, body in sections(read(src)).items():
         if name in ("", "Contents"):
             continue
-        items = []
+        rows = []
         if name == "Week-specific":
-            items = [(f"Week {a}: {b}", c) for a, b, c in re.findall(r"^\| (\d+) \| (.+?) \| (.+?) \|$", body, re.M)]
+            rows = [(f"Week {a}: {b}", c) for a, b, c in re.findall(r"^\| (\d+) \| (.+?) \| (.+?) \|$", body, re.M)]
         elif name in ("Standalone projects", "Start completely fresh"):
-            items = [(name if name == "Start completely fresh" else "Something is wrong in a standalone project", body)]
+            rows = [(name if name == "Start completely fresh" else "Something is wrong in a standalone project", body)]
         else:
             for part in re.split(r"^(?=\*\*|### )", body, flags=re.M):
                 head, _, rest = part.strip().partition("\n")
                 if head:
-                    items.append((re.sub(r"^### |^\*\*|\*\*$", "", head), rest.strip()))
-        rows = "".join(f'<details id="{slug(a)}"><summary>{inline(a, src)}</summary><div>{md(b, src)}</div></details>' for a, b in items)
-        out.append(f'<section><h2 class="h-small" id="{slug(name)}-list">{esc(name)}</h2>{rows}</section>')
+                    rows.append((re.sub(r"^### |^\*\*|\*\*$", "", head), rest.strip()))
+        found = "".join(f'<details id="{slug(a)}"><summary>{inline(a, src)}</summary><div>{md(b, src)}</div></details>' for a, b in rows)
+        art = pictures.get(name, "warning")
+        mark = icon(art) if art in ICONS else icon("lab")
+        out.append(f'<details class="labs-group" id="{slug(name)}-list"><summary>{mark}<span>{esc(name)}</span><small>{len(rows)}</small></summary><div class="labs-in">{found}</div></details>')
     write("fix", "Fix a problem · IS459",
-          opening("When something breaks", "Fix a problem", "Run the doctor first. It checks Docker, ports, containers and the simulator, and prints a report. Read it from the top and fix the first problem you see.")
-          + f'</div><div class="tint"><div class="wrap bar">{SWITCH}</div></div><div class="wrap doctor">{command("./lab.sh doctor")}'
+          top("When something breaks", "Fix a problem", "Run the doctor, then fix the first problem it shows.")
+          + f'<div class="wrap doctor">{command("./lab.sh doctor")}'
           '<div class="search"><label for="find">What does the error say?</label><input id="find" type="search" placeholder="port is already allocated" autocomplete="off" spellcheck="false"><p id="found" class="small" role="status"></p></div></div>'
-          f'<div class="wrap fixes">{"".join(out)}<p class="after">Not here? Post the doctor report, the command you ran and the full error in the course Slack.</p></div>',
+          f'<div class="wrap fixes"><div class="labs-groups">{"".join(out)}</div>'
+          '<p class="after">Not here? Post the doctor report, the command you ran and the full error in the course Slack.</p></div>'
+          + next_step("/labs", "Back to the labs", ("/setup", "Set up your laptop")),
           about="Every known error in the IS459 labs and how to fix it, for macOS and Windows.")
 
 
@@ -492,20 +583,22 @@ def path_page(ws):
     src = "docs/LEARNING-PATH.md"
     text = read(src)
     secs = sections(text)
-    lead = re.sub(r"(?s:```.*?```)|^# .+$", "", secs[""], flags=re.M).strip()
-    names, edges = graph(text)
     log = f'<div class="log"><div class="lane"><h3>{icon("lab")}Labs</h3><div class="cells">{lane(ws)[0]}</div><div class="reader" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M10 0 20 16H0z"/></svg></div></div></div>'
-    body = "".join(f"## {k}\n\n{v}\n\n" for k, v in secs.items() if k)
-    between = (f'<section class="wrap band-s">{log}</section><section class="tint band-s wide-only"><div class="wrap"><div class="scroll pathmap" role="img" aria-label="How the seven weeks and three projects connect. The table below says the same in words.">{svg("learning-path", text)}</div></div></section>')
-    guide("learning-path", src, "All the weeks", "The learning path", inline(lead.split("Solid arrows")[0].strip(), src)
-          + '<span class="wide-only"> In the map, solid arrows are files or messages used again, and dotted arrows are ideas used again.</span>', body, between)
+    drawn = (f'<section class="tint band-s wide-only"><div class="wrap"><div class="scroll pathmap" role="img" aria-label="How the weeks and projects connect. The list below says the same in words.">{svg("learning-path", text)}</div>'
+             '<p class="labs-meta">Solid arrows: files or messages used again. Dotted arrows: ideas used again.</p></div></section>')
+    folds = "".join(fold(inline(k, src), md(v, src), id_=slug(k)) for k, v in secs.items() if k)
+    write("learning-path", "The learning path · IS459",
+          top("All the weeks", "The learning path", "Each week builds on the ones before.", switch=True)
+          + f'<section class="wrap band-s">{log}</section>{drawn}<div class="wrap labs-steps">{folds}</div>'
+          + next_step("/labs/week-1", "Start the week 1 lab", ("/labs", "All labs")),
+          about="How the IS459 weekly labs build on each other.")
 
 
 # ---- Check -------------------------------------------------------------------------------------
 
 def check():
     bad = []
-    names = {f"/labs/{n}" for n, _ in DONE if n.startswith("week-")} | {"/setup", "/fix", "/learning-path", "/", "/exercises/hdfs", "/exercises/kafka"}
+    names = {f"/labs/{n}" for n, _ in DONE if n.startswith("week-")} | {"/labs", "/setup", "/fix", "/learning-path", "/", "/exercises/hdfs", "/exercises/kafka"}
     for name, page in DONE:
         s = page["html"]
         for ref in re.findall(r'(?:href|src)="([^"]+)"', s):
@@ -536,11 +629,6 @@ def main():
     setup_page()
     fix_page()
     path_page(ws)
-    cells, _ = lane(ws)
-    write("index", "Labs · IS459", opening("Hands-on", "Weekly labs", "Each lab takes about 30 minutes in class and runs on your own laptop.")
-          + f'<p class="row"><a class="btn main" href="/setup">Set up your laptop</a><a class="btn" href="/learning-path">The learning path</a><a class="btn" href="/fix">Fix a problem</a></p></div>'
-          f'<section class="wrap band-s"><div class="log"><div class="lane"><h3>{icon("lab")}Labs</h3><div class="cells">{cells}</div><div class="reader" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M10 0 20 16H0z"/></svg></div></div></div></section>',
-          about="Weekly hands-on labs, setup and fixes.")
     check()
     OUT.mkdir(exist_ok=True)
     for name, page in DONE:
