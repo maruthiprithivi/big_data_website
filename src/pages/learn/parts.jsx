@@ -4,12 +4,13 @@ import { PictureCard, SectionNav } from '../../shared/cards.jsx'
 
 const SECTIONS = [['/learn', 'Topics'], ['/learn/concepts', 'Concepts'], ['/learn/glossary', 'Glossary']]
 
-/* The short opening of every Learn page: section links, then a small h1 and one line. */
+/* The short opening of every Learn page: a small h1, one line, then the section links. */
 export function Opening({ crumb, title, line, tabTitle, children }) {
   return (
     <>
+      <PageOpening small crumb={crumb} title={title} tabTitle={tabTitle} lead={line} />
       <SectionNav label="Learn" items={SECTIONS} />
-      <PageOpening small crumb={crumb} title={title} tabTitle={tabTitle} lead={line}>{children}</PageOpening>
+      {children && <div className="wrap">{children}</div>}
     </>
   )
 }
