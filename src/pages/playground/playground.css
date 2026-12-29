@@ -1,0 +1,95 @@
+/* Only what the design system (ds/is459.css) does not have. Every colour, size and time comes from ds/tokens.css. */
+
+.playground-task p{margin-top:14px;max-width:60ch}
+
+.playground-code{margin-top:16px}
+.playground-code .cmd{font-size:15px;font-weight:600;color:var(--code-soft)}
+.playground-edit{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.playground-edit>*{font:15px/1.7 var(--font-code);padding-block:16px;margin:0}
+.playground-nums{padding-inline:16px 10px;text-align:end;color:var(--code-soft);user-select:none}
+.playground-nums b{display:block;font-weight:400}
+.playground-nums b.bad{background:var(--heat);color:var(--on-heat);border-radius:var(--cell);margin-inline:-6px;padding-inline:6px}
+.playground-edit textarea{border:0;resize:none;background:none;color:var(--code-text);caret-color:var(--code-text);padding-inline:8px 20px;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:4;width:100%}
+.playground-edit textarea:focus-visible{outline:3px solid var(--event);outline-offset:-3px}
+
+.playground-run{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.playground-run .small{flex:1 1 180px}
+.playground-say:empty{display:none}
+.playground-say .note{margin-top:18px}
+.playground-say .btn{margin-top:12px}
+.playground-out{margin-top:18px}
+.playground-out pre{max-height:260px;overflow:auto}
+
+.playground-pic{overflow:clip;border-radius:var(--card);padding:22px;position:sticky;top:88px;transition:background var(--fail) var(--out)}
+.playground-pic h3{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.playground-pic .small{color:var(--field-soft)}
+.playground-pic.heat .small{color:var(--on-heat)}
+.playground-pic>.small{margin-top:16px}
+.playground-machines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.playground-machines li{border:2px solid currentColor;border-radius:var(--node);padding:8px 12px;font-weight:650;font-size:16px;line-height:1.3}
+.playground-machines li.off{border-style:dashed}
+.playground-machines small{display:block;font-size:15px;font-weight:400}
+.playground-topic{margin-top:22px}
+.playground-part{margin-top:14px}
+.playground-part>p{display:flex;flex-wrap:wrap;gap:0 14px;font-size:16px;font-weight:650;line-height:1.4}
+.playground-part>p span{font-weight:400}
+.playground-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;margin-top:6px;padding:6px;min-height:46px;border-radius:var(--node);background:color-mix(in srgb,var(--night) 30%,transparent)}
+.playground-track i{position:relative;height:34px;border-radius:var(--cell);background:var(--event);color:var(--on-heat);font:600 14px/34px var(--font-code);text-align:center}
+.playground-track i.follow{background:var(--on-field)}
+.playground-track i.new{animation:playground-append var(--append) var(--out) backwards}
+.playground-track i.at::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:4px;border-radius:2px;background:var(--on-field)}
+.playground-track em{grid-column:1/-1;align-self:center;font-style:normal;font-size:15px;padding-inline:6px}
+.playground-part.off .playground-track{background:none;outline:2px dashed currentColor;outline-offset:-2px}
+@keyframes playground-append{from{transform:translateX(60px);opacity:0}}
+
+.playground-nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.playground-nodes>li{display:flex;flex-direction:column;gap:6px;border:2px solid currentColor;border-radius:var(--node);padding:10px;min-height:240px;font-weight:650}
+.playground-nodes>li.off{border-style:dashed}
+.playground-nodes .small{margin-top:auto;font-weight:400}
+.playground-nodes .blk{height:auto;font-size:15px;background:var(--event);color:var(--on-heat)}
+.playground-nodes .blk.new{background:var(--on-field);animation:playground-append var(--append) var(--out) backwards}
+.playground-nodes .off .blk{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+
+
+.playground-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Picture first: left on a wide screen, top on a phone. */
+.playground-work{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:24px 40px;align-items:start}
+.playground-task h2{font-size:28px;margin-top:20px;scroll-margin-top:90px}
+.playground-task>p{margin-top:8px}
+.playground-steps{display:flex;gap:6px}
+.playground-steps button{width:44px;height:44px;border:2px solid var(--rule);border-radius:var(--cell);background:var(--paper);color:var(--ink);font:650 16px var(--font);cursor:pointer;transition:background var(--commit) var(--out)}
+.playground-steps button.done{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.playground-steps button[aria-current]{outline:3px solid var(--ink);outline-offset:2px}
+.playground-more{margin-top:20px}
+.playground-more p,.playground-more ul{margin:0 0 12px;font-size:16px;color:var(--soft)}
+
+/* MapReduce and Spark walk-throughs */
+.playground-w-fig{padding-block:24px 28px;transition:background var(--fail) var(--out)}
+.playground-w-stages{display:flex;gap:4px;overflow-x:auto;padding:3px}
+.playground-w-stages button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-bottom:4px solid color-mix(in srgb,currentColor 25%,transparent);background:none;color:inherit;font:600 16px var(--font);cursor:pointer}
+.playground-w-stages button.done{border-color:var(--event)}
+.playground-w-stages button[aria-current]{border-color:currentColor;font-weight:800}
+.playground-w-title{font-size:28px;margin-top:20px}
+.playground-w-text{margin-top:6px;min-height:3.2em}
+.playground-w-machines{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));margin-top:12px}
+.playground-w-machines>div:not(.playground-w-stage){grid-row:1;grid-column:calc(var(--col) + 1);margin-inline:3px;min-height:calc(var(--rows) * 46px + 46px);padding:10px 8px;border:2px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:var(--node);font-weight:650;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.playground-w-machines>div.lost{border-style:dashed}
+.playground-w-stage{grid-row:1;grid-column:1/-1;position:relative;margin-top:42px;height:calc(var(--rows) * 46px)}
+.playground-w-stage button{position:absolute;left:calc(var(--col) * 100% / var(--cols) + 9px);top:calc(var(--row) * 46px);width:calc(100% / var(--cols) - 18px);height:40px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 10px;border:2px solid transparent;border-radius:var(--cell);background:var(--event);color:var(--on-heat);font:600 14px/1 var(--font-code);cursor:pointer;transition:left var(--rearrange),top var(--rearrange),width var(--rearrange),opacity var(--commit) var(--out),background var(--commit)}
+.playground-w-stage button[aria-pressed=true]{background:var(--on-field);color:var(--on-heat)}
+.playground-w-stage button.gone{opacity:0;pointer-events:none}
+.playground-w-stage button.planned,.playground-w-stage button.lost{background:none;color:inherit;border:2px dashed currentColor}
+.playground-w-stage button.planned[aria-pressed=true]{border-style:solid}
+.playground-w-stage span{overflow:hidden;text-overflow:ellipsis}
+.playground-w-ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.playground-w-code{margin-top:14px;font-size:15px;overflow-wrap:anywhere}
+.playground-w-extra{padding-top:24px}
+.playground-w-extra p,.playground-w-extra ul{margin:0 0 14px}
+.playground-w-extra li{margin-top:6px}
+.playground-w-input{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.playground-w-input label{flex:1 1 220px;font-weight:650}
+.playground-w-input input{display:block;width:100%;height:46px;margin-top:4px;padding:0 14px;border:2px solid var(--edge);border-radius:var(--node);background:var(--paper);color:var(--ink);font:16px var(--font-code)}
+
+@media(max-width:1000px){.playground-work{grid-template-columns:minmax(0,1fr)}.playground-pic{position:static}}
+@media(max-width:520px){.playground-pic{padding:14px;margin-inline:calc(6px - var(--gut))}.playground-nodes>li{padding:6px;min-height:230px;font-size:15px}.playground-machines li{padding:6px 8px}.playground-edit>*{font-size:14px}.playground-w-stage button{padding:0 5px;font-size:13px;left:calc(var(--col) * 100% / var(--cols) + 6px);width:calc(100% / var(--cols) - 12px)}.playground-w-machines>div:not(.playground-w-stage){padding:10px 4px}}

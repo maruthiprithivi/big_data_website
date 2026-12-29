@@ -1,0 +1,18 @@
+.home-hero{padding-block:clamp(24px,4vw,44px)}
+.home-hero-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 56px;align-items:center}
+.home-hero h1{font-size:clamp(36px,4.6vw,62px)}
+.home-hero .lead{margin-top:14px;color:var(--field-soft)}
+.home-hero .row{margin-top:20px}
+.home-morph{height:260px}
+.home-caption{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:8px;font-weight:650}
+.home-places{padding-block:44px 8px}
+.home-places h2,.home-h2{font-size:31px;margin-bottom:24px}
+.cells .home-cell{display:block;min-height:0;padding:0;border:0;background:none;color:inherit;border-radius:0;font:inherit}
+.home-cell small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+.home-under{margin-top:26px}
+@media(max-width:900px){.home-hero-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.home-figure{display:none}}
+/* four places: four across, two on a narrow screen */
+.home-places .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.home-places .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-places .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.home-places .cards-art{padding:12px}.home-places .cards-title{font-size:18px}.home-places .cards-line{display:none}}

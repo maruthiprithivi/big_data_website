@@ -1,0 +1,51 @@
+.arch-end{padding-bottom:96px}
+.arch-gap{margin-top:52px}.arch-gap-s{margin-top:22px}
+.arch-prose{max-width:calc(860px + 2*var(--gut));margin-inline:auto}
+.arch-prose>details{max-width:none}
+.arch-dl{margin:18px 0}.arch-dl div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:4px 24px;padding:10px 0;border-top:1px solid var(--rule)}.arch-dl dt{font-weight:650}.arch-dl dd{margin:0}
+@media(max-width:600px){.arch-dl div{grid-template-columns:minmax(0,1fr)}}
+.arch-tech{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.arch-tech li{border:1.5px solid currentColor;border-radius:var(--node);padding:3px 11px;font-size:15px;font-weight:600}.arch-tech a{color:inherit}
+
+/* flow diagram */
+.arch-flow-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.arch-flow svg{display:block;width:100%;height:auto;margin-inline:auto;overflow:visible}
+.arch-edge{fill:none;stroke:rgb(255 255 255/.45);stroke-width:2}
+.arch-sq{fill:var(--event)}.arch-sq-query{fill:#fff}
+.arch-node{cursor:pointer;outline:none}.arch-node rect{fill:none;stroke:#fff;stroke-width:2;fill:var(--field)}.arch-node text{fill:#fff;font:650 16px var(--font)}.arch-node[aria-pressed=true] rect{fill:#fff}.arch-node[aria-pressed=true] text{fill:#1746b8}.arch-node:hover rect{stroke-width:4}.arch-node:focus-visible rect{stroke-width:5}
+.arch-key{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:22px;font-size:15px}.arch-key li{display:flex;gap:9px;align-items:center}.arch-key i{width:10px;height:10px;border-radius:2px;background:var(--event);flex:none}.arch-key i.arch-key-batch{width:28px;background:repeating-linear-gradient(90deg,var(--event) 0 8px,transparent 8px 10px)}.arch-key i.arch-key-query{background:#fff}
+.arch-picked{margin-top:26px;min-height:150px}.arch-picked p{margin-top:8px;max-width:68ch}
+
+/* schema diagram */
+.arch-hint{margin-bottom:22px}
+.arch-er{position:relative;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));align-items:start}
+.arch-er>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}.arch-er path{fill:none;stroke:var(--edge);stroke-width:1.5}.arch-er path.on{stroke:var(--blue);stroke-width:4}
+@media(min-width:1100px){.arch-er{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:36px 28px;align-items:center}.arch-table{grid-column:var(--c);grid-row:var(--r)/span var(--span)}}
+.arch-table{background:var(--paper);border:2px solid var(--rule);border-radius:var(--node);overflow:clip}.arch-fact{border-color:var(--blue)}.arch-sub{border-style:dashed;border-color:var(--edge)}
+.arch-table button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.arch-table-name{display:block;width:100%;min-height:44px;padding:8px 10px;text-align:start;font:600 14px var(--font-code)!important;border-bottom:1px solid var(--rule)!important;overflow-wrap:anywhere}.arch-fact .arch-table-name{background:var(--pale)}.arch-table-name[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.arch-table li>*{display:flex;gap:5px;align-items:center;width:100%;min-height:30px;padding:3px 6px;text-align:start;font:12px var(--font-code)!important}.arch-table li b{width:16px;flex:none;font-size:10px;color:var(--link)}.arch-table li span{flex:1;overflow-wrap:anywhere}.arch-table li i{font-style:normal;color:var(--soft);font-size:10px}.arch-table li.on{background:var(--pale)}
+
+/* case studies */
+.arch-seg{flex-wrap:wrap;margin-bottom:28px}
+.arch-figures{display:flex;flex-wrap:wrap;gap:28px 56px}.arch-figures li{display:flex;flex-direction:column;max-width:300px}.arch-figures b{font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.arch-figures span{font-weight:650}.arch-figures small{margin-top:8px;font-size:15px;color:var(--field-soft)}
+
+/* pictures on the blue panels */
+.arch-pic-box{fill:var(--field);stroke:var(--on-field);stroke-width:2}.arch-pic-line{fill:none;stroke:var(--field-soft);stroke-width:1.2;opacity:.6}.arch-pic-hand{fill:none;stroke:var(--on-field);stroke-width:1.8;stroke-linecap:round}
+.arch-pic-label{fill:var(--on-field);font:600 9.5px var(--font)}
+.arch-two .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),420px))}
+
+/* three short points */
+.arch-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;padding-block:44px 24px}.arch-points li{display:flex;gap:14px;align-items:flex-start}.arch-points h2{font-size:16px;letter-spacing:0;font-weight:600;color:var(--soft)}.arch-points p{font-size:20px;font-weight:650;line-height:1.3;margin-top:4px}
+@media(max-width:800px){.arch-points{grid-template-columns:minmax(0,1fr)}}
+.arch-longer{margin-top:28px}.arch-longer>summary{font-size:18px}.arch-longer .prose{padding-bottom:24px}.arch-longer .prose h2{font-size:24px;margin-top:36px}
+
+/* company story */
+.arch-story-wrap{padding-top:36px}.arch-story-wrap>.def{margin:0 0 16px;max-width:none}
+.arch-story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-block:12px 32px}.arch-story li{border-top:3px solid var(--blue);padding-top:18px}.arch-story h2{font-size:20px;margin-block:10px 8px}
+@media(max-width:800px){.arch-story{grid-template-columns:minmax(0,1fr)}}
+.arch-closest{display:flex;gap:18px;align-items:center;margin-bottom:20px;color:var(--ink);text-decoration:none;width:fit-content}.arch-closest .cards-art{width:220px;margin:0;padding:10px}.arch-closest b{display:block;font-size:22px}.arch-closest:hover b{text-decoration:underline;color:var(--link)}
+@media(max-width:500px){.arch-closest .cards-art{width:160px}}
+
+.arch-pic-flow,.arch-pic-clump{fill:none;stroke:var(--event);stroke-width:6;stroke-dasharray:6 9}.arch-pic-clump{stroke-dasharray:6 2 6 2 6 40}
+/* all four patterns at once on a phone too */
+@media(max-width:600px){.arch-four .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.arch-four .cards-art{padding:8px;aspect-ratio:4/3}.arch-four .arch-pic-label{display:none}.arch-four .cards-title{font-size:19px}.arch-four .cards-line{font-size:15px}}
