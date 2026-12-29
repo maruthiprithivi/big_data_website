@@ -15,7 +15,7 @@ const all = [home, labs, playground, architectures, learn, motion].flat()
 function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (!hash) return window.scrollTo(0, 0)
+    if (!hash) { window.scrollTo(0, 0); return }
     let tries = 20
     const id = decodeURIComponent(hash.slice(1))
     const t = setInterval(() => {
